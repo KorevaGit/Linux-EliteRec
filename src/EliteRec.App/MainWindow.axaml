@@ -39,7 +39,7 @@
     <Style Selector="Button.surface.tool">
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
-      <Setter Property="CornerRadius" Value="23" />
+      <Setter Property="CornerRadius" Value="10" /><!-- как Button.surface в EliteSIP -->
       <Setter Property="Padding" Value="0" />
     </Style>
     <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
@@ -145,7 +145,7 @@
             </Ellipse.Fill>
           </Ellipse>
 
-          <Grid Margin="18" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="12">
+          <Grid Margin="18" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
             <!-- Верх: устройство «Вы» | таймер | устройство «Система» — устройства просто текстом.
                  Выбор синхронизирует code-behind: новый ItemsSource сбрасывает SelectedItem, и привязка к нему после этого молчит. -->
             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10">
@@ -240,13 +240,15 @@
               </ItemsControl>
             </Grid>
 
-            <!-- Плашка — только когда есть что сказать: пауза, предупреждение, «Сохранено», нет звука -->
-            <Border Grid.Row="3" Classes="notice" Classes.warning="{Binding IsWarning}" IsVisible="{Binding HasNotice}">
+            <!-- Плашка — только когда есть что сказать: пауза, предупреждение, «Сохранено», нет звука.
+                 Лежит поверх волны у её низа: появление и исчезновение не двигают волну. -->
+            <Border Grid.Row="2" Classes="notice" Classes.warning="{Binding IsWarning}" IsVisible="{Binding HasNotice}"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4">
               <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" FontSize="12" TextAlignment="Center" />
             </Border>
 
-            <!-- Стеклянная капсула: до записи — настройки | запись | папка; в записи — пауза | стоп | папка -->
-            <Border Grid.Row="4" HorizontalAlignment="Center" CornerRadius="44" Padding="18,10" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0"
+            <!-- Тулбар: до записи — настройки | запись | папка; в записи — пауза | стоп | папка -->
+            <Border Grid.Row="3" HorizontalAlignment="Center" CornerRadius="12" Padding="18,10" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0"
                     BoxShadow="0 3 9 0 #29000000">
               <StackPanel Orientation="Horizontal" Spacing="22">
                 <Button Name="SettingsButton" Classes="surface tool" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanChooseDevices}" Click="OnOpenSettings"
