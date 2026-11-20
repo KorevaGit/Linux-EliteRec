@@ -112,6 +112,17 @@ public sealed class SettingsModel : INotifyPropertyChanged
     // Обновления: канал проверяет обновляльщик (root), приложение просит и показывает ответ.
     public bool IsCheckingUpdates => _checkingUpdates;
     public bool CanCheckUpdates => IsIdle && !_checkingUpdates && UpdateExchange.IsAvailable;
+
+    /// <summary>Версия приложения — рядом с «Проверить обновления».</summary>
+    public string AppVersion
+    {
+        get
+        {
+            var version = typeof(SettingsModel).Assembly.GetName().Version;
+            string number = version is null ? "?" : $"{version.Major}.{version.Minor}.{version.Build}";
+            return Text.Get("AppVersion") + " " + number;
+        }
+    }
     public string UpdateStatus
     {
         get => _updateStatus;

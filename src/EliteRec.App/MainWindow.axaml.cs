@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private (string? Mic, string? System) _route;
     private int _generation;
     private bool _closing, _allowClose, _busy, _followingDevices;
+    private TitleWindow? _titleDialog; // окно названия записи: создаётся один раз, живёт до выхода
     private DateTime _followRetry, _silentProbe;
     // Пробы вернуться на молчащий микрофон: удавшаяся — снова через 2 с; неудачные — всё реже
     // (2 → 10 → 30 с): гарнитура с приёмником в USB может молчать часами, каждая проба —
@@ -66,6 +67,7 @@ public partial class MainWindow : Window
         _meterTimer.Tick += (_, _) =>
         {
 
+
             if (_closing || _session is null) return;
             // Пока идёт команда («Записать»/«Стоп»), на экране её оптимистичный отклик —
             // не откатываем вид к ещё не подтверждённому такту воркера (иначе «Стоп» мигает в «Записать»).
@@ -96,6 +98,27 @@ public partial class MainWindow : Window
         FindIncompleteRecordings();
         _ = StartTrayAsync();
         _ = CheckUpdatesOnStartAsync();
+        // Прогрев окна названия: после «Стоп» первый показ тратил ~170 мс на разогрев UI-потока —
+        // единичный провал кадра волны. Однократно создаём окно в фоне старта (не показывая):
+        // разметка и стили компилируются заранее, последующий показ стоит миллисекунды.
+        Dispatcher.UIThread.Post(() =>
+        {
+            try
+            {
+                if (_titleDialog is not null) return;
+                _titleDialog = new TitleWindow();
+                // Прогрев полного показа: первое создание платформенного окна стоило ~170 мс
+                // на UI-потоке. Показываем невидимо (вне экрана) и сразу прячем — дальше
+                // каждое «Стоп» только карта/скрытие готового окна.
+                _titleDialog.Prepare("warm");
+                _titleDialog.Opacity = 0.01;
+                _titleDialog.Position = new Avalonia.PixelPoint(-20000, -20000);
+                _titleDialog.Show();
+                _titleDialog.Hide();
+                _titleDialog.Opacity = 1;
+            }
+            catch { /* прогрев не критичен */ }
+        }, DispatcherPriority.Background);
     }
 
     /// <summary>Проверка обновлений при запуске, как у EliteSIP: не сразу — сначала окно и звук,
@@ -509,9 +532,13 @@ public partial class MainWindow : Window
     {
         if (!IsVisible) ShowFromTray();
         string? title = null;
-        try { title = await new TitleWindow(Path.GetFileName(files.StereoPath)).ShowDialog<string?>(this); }
+        _titleDialog ??= new TitleWindow();
+        _titleDialog.Prepare(Path.GetFileName(files.StereoPath));
+        IsHitTestVisible = false; // модальность без ShowDialog: платформенное окно живёт между записями
+        try { title = await _titleDialog.ShowFor(this); }
         // Запись уже на диске: сбой окна названия сохраняем файл без названия, не роняя процесс.
         catch (Exception ex) { Console.Error.WriteLine("Окно названия: " + ex.Message); }
+        finally { IsHitTestVisible = true; }
         try { files = RecordingNames.AddTitle(files, title); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError(ex.Message); }
         Model.SetSaved(files);

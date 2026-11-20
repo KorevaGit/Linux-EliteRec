@@ -178,7 +178,10 @@
             <Border Classes="card" CornerRadius="12">
               <StackPanel Spacing="10">
                 <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                <Button Classes="pill" HorizontalAlignment="Left" Content="{x:Static res:Text.CheckUpdates}" IsEnabled="{Binding CanCheckUpdates}" Click="OnCheckUpdates" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Button Classes="pill" Content="{x:Static res:Text.CheckUpdates}" IsEnabled="{Binding CanCheckUpdates}" Click="OnCheckUpdates" />
+                  <TextBlock Text="{Binding AppVersion}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
               </StackPanel>
             </Border>
           </StackPanel>
