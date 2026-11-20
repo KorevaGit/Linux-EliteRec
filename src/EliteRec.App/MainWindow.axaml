@@ -72,6 +72,9 @@
         </ControlTemplate>
       </Setter>
     </Style>
+    <Style Selector="Button.drop /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="Button.drop /template/ Border#Surface">
       <Setter Property="Background">
         <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">

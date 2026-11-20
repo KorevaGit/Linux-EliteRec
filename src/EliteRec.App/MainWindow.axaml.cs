@@ -510,7 +510,6 @@ public partial class MainWindow : Window
         if (_closing || _busy || _session is null) return;
         _busy = true;
         Model.SetCommandError(null);
-        Model.UpdateRecording(_session.Snapshot, busy: true);
         try { await command(_session); }
         catch (Exception ex)
         {

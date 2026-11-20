@@ -37,9 +37,10 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     public event Action? SelectionChanged;
     public DevicePreferences Preferences => _preferences;
     public bool CanChooseDevices => !_busy && !IsRecording;
-    public bool CanStartRecording => !_busy && _recording?.State == RecordingState.Preview;
-    public bool CanPauseRecording => !_busy && IsRecording;
-    public bool CanStopRecording => !_busy && IsRecording;
+    // Без busy-гашения: таблетка меняется один раз по клику; двойные команды отсекает RunCommandAsync
+    public bool CanStartRecording => _recording?.State == RecordingState.Preview;
+    public bool CanPauseRecording => IsRecording;
+    public bool CanStopRecording => IsRecording;
     public bool IsRecording => _recording?.State is RecordingState.Recording or RecordingState.Paused;
     public bool ShowStart => !IsRecording;
     public bool IsPaused => _recording?.State == RecordingState.Paused;
