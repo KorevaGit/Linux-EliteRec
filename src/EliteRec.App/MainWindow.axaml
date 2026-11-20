@@ -10,18 +10,12 @@
        Текста минимум: таймер и плашка, только когда есть что сказать. -->
   <Window.Styles>
     <Style Selector="Border.grip"><Setter Property="Background" Value="Transparent" /></Style>
+    <!-- Устройство — поле EliteSIP (шаблон ComboBox в Theme/Popups.axaml); цвет текста — канал -->
     <Style Selector="ComboBox.chip">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <!-- Устройство — просто текст со значком и шевроном (можно сменить); стрелка шаблона ComboBox не нужна -->
-    <Style Selector="ComboBox.chip /template/ ToggleButton#toggle"><Setter Property="IsVisible" Value="False" /></Style>
-    <Style Selector="ComboBox.chip:pointerover /template/ Border#border"><Setter Property="Background" Value="Transparent" /></Style>
-    <Style Selector="ComboBox.chip:pointerover"><Setter Property="Foreground" Value="#FFFFFF" /></Style>
     <Style Selector="Border.bar">
       <Setter Property="Margin" Value="2,0" />
       <Setter Property="CornerRadius" Value="6" />
@@ -160,10 +154,7 @@
                           Foreground="#E6D3A3" AutomationProperties.Name="{x:Static res:Text.You}">
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
-                      <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource TextTertiaryBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>
@@ -180,10 +171,7 @@
                           Foreground="#C4DAF4" AutomationProperties.Name="{x:Static res:Text.SystemAudio}">
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
-                      <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource TextTertiaryBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                      </DockPanel>
+                      <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>

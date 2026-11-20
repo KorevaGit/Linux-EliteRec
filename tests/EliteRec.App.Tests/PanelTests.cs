@@ -276,9 +276,10 @@ public class PanelTests
                 double left = name.TranslatePoint(new(0, 0), window)!.Value.X;
                 Assert.True(left + name.Bounds.Width <= timerLeft || left >= timerRight, $"{name.Text}: {left}..{left + name.Bounds.Width}, таймер {timerLeft}..{timerRight}");
             }
-            var chevrons = window.GetVisualDescendants().OfType<Icon>().Where(i => i.Kind == "chevron.down").ToArray();
-            Assert.Equal(2, chevrons.Length);
-            double chevronRight = chevrons.Select(c => c.TranslatePoint(new(c.Bounds.Width, 0), window)!.Value.X).Min();
+            // Шеврон теперь в шаблоне ComboBox (EliteSIP, Popups.axaml) — считаем кнопки-шевроны
+            var toggles = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(t => t.Name == "toggle").ToArray();
+            Assert.Equal(2, toggles.Length);
+            double chevronRight = toggles.Select(c => c.TranslatePoint(new(c.Bounds.Width, 0), window)!.Value.X).Min();
             Assert.True(chevronRight <= timerLeft - 4, $"шеврон {chevronRight}, таймер {timerLeft}");
             using var frame = window.CaptureRenderedFrame();
             string folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "snapshots")).FullName; // порядок тестов не задан
