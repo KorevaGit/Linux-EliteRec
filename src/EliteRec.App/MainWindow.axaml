@@ -3,7 +3,7 @@
         xmlns:app="using:EliteRec.App"
         xmlns:res="using:EliteRec.App.Resources"
         x:Class="EliteRec.App.MainWindow" x:DataType="app:MainPanelModel"
-        Title="EliteRec" Width="380" Height="378" MinWidth="368" MinHeight="336"
+        Title="EliteRec" Width="330" Height="378" MinWidth="312" MinHeight="336"
         Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" 
         WindowStartupLocation="CenterScreen" Icon="avares://EliteRec.App/Assets/eliterec.png">
   <!-- Макет 6 «Стеклянная волна» (docs/PLAN.md, «Интерфейс»): слева Вы (L, золотой), справа Система (R, голубой).
@@ -150,7 +150,6 @@
                  Выбор синхронизирует code-behind: новый ItemsSource сбрасывает SelectedItem, и привязка к нему после этого молчит. -->
             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" ClipToBounds="True" ToolTip.Tip="{Binding MicrophoneLabel}">
-                <app:Icon Kind="mic.fill" Foreground="#D6B35C" Width="18" Height="18" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" Name="MicrophoneBox" Classes="chip" HorizontalAlignment="Left" ItemsSource="{Binding Microphones}" SelectionChanged="OnDeviceChosen" IsEnabled="{Binding CanChooseDevices}"
                           Foreground="#E6D3A3" AutomationProperties.Name="{x:Static res:Text.You}">
                   <ComboBox.SelectionBoxItemTemplate>
@@ -175,7 +174,6 @@
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>
-                <app:Icon Grid.Column="1" Kind="speaker.wave.2" Foreground="#7FB0E8" Width="18" Height="18" VerticalAlignment="Center" />
               </Grid>
             </Grid>
 
