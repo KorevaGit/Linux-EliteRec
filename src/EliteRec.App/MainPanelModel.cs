@@ -121,6 +121,14 @@ public sealed class MainPanelModel : INotifyPropertyChanged
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
 
+    /// <summary>Только волна, без кнопок: пока идёт команда («Записать»/«Стоп»), на экране
+    /// её оптимистичный отклик, а волна визуализации не должна замирать.</summary>
+    public void UpdateWave(RecordingSnapshot? recording)
+    {
+        if (recording is not null && Animate && recording.State is RecordingState.Recording or RecordingState.Paused)
+            Wave.Add(_clock.Elapsed.TotalSeconds, recording.MicrophonePeak, recording.SystemPeak, recording.State == RecordingState.Paused);
+    }
+
     public IReadOnlyList<FormatOption> Formats { get; } =
         Enum.GetValues<RecordingFormat>().Select(f => new FormatOption(f, f.ToString().ToUpperInvariant())).ToArray();
     public FormatOption FormatChoice

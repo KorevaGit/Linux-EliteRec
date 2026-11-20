@@ -68,7 +68,8 @@ public partial class MainWindow : Window
             if (_closing || _session is null) return;
             // Пока идёт команда («Записать»/«Стоп»), на экране её оптимистичный отклик —
             // не откатываем вид к ещё не подтверждённому такту воркера (иначе «Стоп» мигает в «Записать»).
-            if (_busy) return;
+            // Волна при этом живёт: обновляем только её, кнопки не трогаем.
+            if (_busy) { Model.UpdateWave(_session.Snapshot); return; }
             Model.UpdateRecording(_session.Snapshot, _busy);
             // Точка «пишем» мигает раз в 0,8 с — два кадра вместо анимации с частотой экрана.
             TimerDot.Opacity = Model.IsLive && ++_blink / 16 % 2 == 1 ? .3 : 1;
