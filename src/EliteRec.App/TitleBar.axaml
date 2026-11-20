@@ -15,18 +15,18 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.caption:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1AFFFFFF" /></Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" /></Style>
     <Style Selector="Button.close:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="Button.close:pointerover Ellipse"><Setter Property="Fill" Value="#3AAEEA" /></Style>
   </UserControl.Styles>
   <Grid ColumnDefinitions="*,Auto">
-    <TextBlock Name="TitleText" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" Foreground="#D4D4D6" />
+    <TextBlock Name="TitleText" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource CaptionButtonForeground}" />
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" Margin="0,0,3,0">
       <Button Name="MinimizeButton" Classes="caption" Click="OnMinimize" AutomationProperties.Name="Свернуть">
-        <Rectangle Width="8" Height="1" Fill="#E2E2E3" Margin="0,7,0,0" />
+        <Rectangle Width="8" Height="1" Fill="{DynamicResource CaptionButtonForeground}" Margin="0,7,0,0" />
       </Button>
       <Button Name="MaximizeButton" Classes="caption" Click="OnMaximize" AutomationProperties.Name="Развернуть">
-        <Rectangle Width="8" Height="8" Stroke="#E2E2E3" StrokeThickness="1" />
+        <Rectangle Width="8" Height="8" Stroke="{DynamicResource CaptionButtonForeground}" StrokeThickness="1" />
       </Button>
       <Button Classes="caption close" Click="OnClose" AutomationProperties.Name="Закрыть">
         <Panel Width="18" Height="18">

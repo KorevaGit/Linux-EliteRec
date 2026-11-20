@@ -1,0 +1,41 @@
+<!--
+    Палитра EliteSIP (Theme/Palette.axaml, тёмная тема) — источник цветов EliteRec.
+    Каналы «Вы» (золотой) и «Система» (синий) — свои, EliteSIP их не задаёт.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Каналы EliteRec: левый «Вы», правый «Система» — разделение цветов сохранено -->
+  <SolidColorBrush x:Key="MicrophoneBrush" Color="#D6B35C" />
+  <SolidColorBrush x:Key="SystemBrush" Color="#7FB0E8" />
+
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F2F2" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#BCBCBC" />
+  <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FFA3ABB4" />
+  <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#191919" />
+  <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#191919" />
+  <SolidColorBrush x:Key="CaptionButtonForeground" Color="#F1F1EF" />
+  <SolidColorBrush x:Key="SeparatorBrush" Color="#26FFFFFF" />
+  <SolidColorBrush x:Key="FieldBrush" Color="#202020" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#363636" />
+  <SolidColorBrush x:Key="ControlBorderBrush" Color="#20FFFFFF" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#FFD8C6A5" />
+  <SolidColorBrush x:Key="CautionBrush" Color="#FFFCA02E" />
+  <SolidColorBrush x:Key="SettingsGreenBrush" Color="#78CD61" />
+  <SolidColorBrush x:Key="SettingsTrackBrush" Color="#484848" />
+  <SolidColorBrush x:Key="SettingsLineBrush" Color="#13FFFFFF" />
+
+  <LinearGradientBrush x:Key="SurfaceGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#363636" Offset="0" /><GradientStop Color="#2B2B2B" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ControlBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#363636" Offset="0" /><GradientStop Color="#2e2e2e" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ControlHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#3b3b3b" Offset="0" /><GradientStop Color="#323232" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ControlPressedBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#222222" Offset="0" /><GradientStop Color="#282828" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="FieldGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Color="#3c3c3c" Offset="0" /><GradientStop Color="#303030" Offset="1" />
+  </LinearGradientBrush>
+</ResourceDictionary>

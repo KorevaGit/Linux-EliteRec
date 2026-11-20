@@ -4,26 +4,29 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://EliteRec.App/Icons.axaml" />
+        <!-- Палитра и кнопки — EliteSIP (графит); каналы «Вы»/«Система» — свои (MicrophoneBrush/SystemBrush) -->
+        <ResourceInclude Source="avares://EliteRec.App/Theme/Palette.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <SimpleTheme />
-    <Style Selector="Window"><Setter Property="Background" Value="#101010" /><Setter Property="Foreground" Value="#F4F4F4" /><Setter Property="FontSize" Value="13" /></Style>
-    <Style Selector="ComboBox"><Setter Property="Background" Value="#292929" /><Setter Property="Foreground" Value="#F4F4F4" /><Setter Property="CornerRadius" Value="6" /></Style>
-    <Style Selector="Button"><Setter Property="CornerRadius" Value="6" /></Style>
-    <!-- Рамка окон EliteRec (окна без системных рамок, см. TitleBar) -->
+    <StyleInclude Source="avares://EliteRec.App/Theme/Controls.axaml" />
+    <StyleInclude Source="avares://EliteRec.App/Theme/Scrollbars.axaml" />
+    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Button, ToggleButton, TextBox, ComboBox"><Setter Property="CornerRadius" Value="8" /></Style>
+    <Style Selector="ComboBox"><Setter Property="Background" Value="{DynamicResource FieldBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+    <!-- Рамка окон EliteRec (окна без системных рамок, см. TitleBar); цвет — как у окна EliteSIP -->
     <Style Selector="Border.frame">
       <Setter Property="CornerRadius" Value="7,7,0,0" />
       <Setter Property="BorderBrush" Value="#050505" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Background" Value="#0C0D10" />
+      <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.frame-inner">
       <Setter Property="CornerRadius" Value="6,6,0,0" />
-      <Setter Property="BorderBrush" Value="#373737" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
   </Application.Styles>

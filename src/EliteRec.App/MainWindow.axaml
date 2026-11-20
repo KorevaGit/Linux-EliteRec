@@ -4,7 +4,7 @@
         xmlns:res="using:EliteRec.App.Resources"
         x:Class="EliteRec.App.MainWindow" x:DataType="app:MainPanelModel"
         Title="EliteRec" Width="380" Height="520" MinWidth="320" MinHeight="420"
-        Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" Foreground="#ECE8DF"
+        Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" 
         WindowStartupLocation="CenterScreen" Icon="avares://EliteRec.App/Assets/eliterec.png">
   <!-- Макет 6 «Стеклянная волна» (docs/PLAN.md, «Интерфейс»): слева Вы (L, золотой), справа Система (R, голубой).
        Текста минимум: таймер и плашка, только когда есть что сказать. -->
@@ -41,31 +41,13 @@
     <Style Selector="Grid.wave.paused"><Setter Property="Opacity" Value="0.35" /></Style>
     <!-- Кнопки с объёмом, как в EliteSIP: вертикальный градиент светлое сверху — тёмное снизу,
          рамка и затемнение при нажатии. -->
-    <Style Selector="Button.glass">
+    <!-- Кнопки-иконки капсулы — Button.surface из EliteSIP (Theme/Controls.axaml); размер и скругление местные -->
+    <Style Selector="Button.surface.tool">
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
       <Setter Property="CornerRadius" Value="23" />
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#33FFFFFF" />
-          <GradientStop Offset="1" Color="#0DFFFFFF" />
-        </LinearGradientBrush>
-      </Setter>
-      <Setter Property="BorderBrush" Value="#30FFFFFF" />
-      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.glass:pointerover /template/ ContentPresenter">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#44FFFFFF" />
-          <GradientStop Offset="1" Color="#1AFFFFFF" />
-        </LinearGradientBrush>
-      </Setter>
-    </Style>
-    <Style Selector="Button.glass:pressed /template/ ContentPresenter"><Setter Property="Opacity" Value="0.75" /></Style>
     <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
          у «Стоп» — яркая красная со свечением: пишем или нет — видно издалека. -->
     <Style Selector="Button.drop">
@@ -117,18 +99,18 @@
       </Setter>
     </Style>
     <!-- Точка у таймера: серая до записи, красная мигает в записи (по таймеру окна, не анимацией), жёлтая на паузе -->
-    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="#6D685E" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" /></Style>
     <Style Selector="Ellipse.dot.paused"><Setter Property="Fill" Value="#F0D48A" /></Style>
     <Style Selector="Ellipse.dot.live"><Setter Property="Fill" Value="#E05A47" /></Style>
     <Style Selector="Border.notice">
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="12,8" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Background" Value="#0DFFFFFF" />
-      <Setter Property="BorderBrush" Value="#17FFFFFF" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.notice TextBlock"><Setter Property="Foreground" Value="#A9A397" /></Style>
+    <Style Selector="Border.notice TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" /></Style>
     <Style Selector="Border.notice.warning">
       <Setter Property="Background" Value="#CC2E2717" />
       <Setter Property="BorderBrush" Value="#6B5626" />
@@ -178,15 +160,15 @@
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
                       <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="#8C877C" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
+                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource TextTertiaryBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       </DockPanel>
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>
               </Grid>
-              <Border Grid.Column="1" Height="32" CornerRadius="16" Padding="8,0" Background="#0FFFFFFF" BorderBrush="#17FFFFFF" BorderThickness="1"
-                      BoxShadow="0 6 20 0 #73000000" VerticalAlignment="Center" ToolTip.Tip="{Binding Status}">
+              <Border Grid.Column="1" Height="32" CornerRadius="16" Padding="8,0" Background="{DynamicResource FieldGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0"
+                      BoxShadow="0 3 9 0 #29000000" VerticalAlignment="Center" ToolTip.Tip="{Binding Status}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Ellipse Name="TimerDot" Classes="dot" Classes.live="{Binding IsLive}" Classes.paused="{Binding IsPaused}" Width="8" Height="8" VerticalAlignment="Center" />
                   <TextBlock Text="{Binding TimerLabel}" FontFamily="monospace" FontSize="13" VerticalAlignment="Center" />
@@ -198,7 +180,7 @@
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
                       <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="#8C877C" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
+                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource TextTertiaryBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       </DockPanel>
                     </DataTemplate>
@@ -209,8 +191,8 @@
             </Grid>
 
             <!-- Незавершённая запись после сбоя -->
-            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="#CC2E2717" BorderBrush="#6B5626" BorderThickness="1" CornerRadius="14" Padding="12"
-                    BoxShadow="0 10 28 0 #8C000000">
+            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0" CornerRadius="14" Padding="12"
+                    BoxShadow="0 3 9 0 #29000000">
               <StackPanel Spacing="8">
                 <TextBlock Text="{Binding RecoveryText}" Foreground="#F0D48A" TextWrapping="Wrap" FontSize="12" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
@@ -275,17 +257,17 @@
             </Border>
 
             <!-- Стеклянная капсула: до записи — настройки | запись | папка; в записи — пауза | стоп | папка -->
-            <Border Grid.Row="4" HorizontalAlignment="Center" CornerRadius="44" Padding="18,10" Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1"
-                    BoxShadow="0 14 36 0 #99000000">
+            <Border Grid.Row="4" HorizontalAlignment="Center" CornerRadius="44" Padding="18,10" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0"
+                    BoxShadow="0 3 9 0 #29000000">
               <StackPanel Orientation="Horizontal" Spacing="22">
-                <Button Name="SettingsButton" Classes="glass" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanChooseDevices}" Click="OnOpenSettings"
+                <Button Name="SettingsButton" Classes="surface tool" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanChooseDevices}" Click="OnOpenSettings"
                         ToolTip.Tip="{x:Static res:Text.Settings}" AutomationProperties.Name="{x:Static res:Text.Settings}">
-                  <app:Icon Kind="gearshape" Foreground="#ECE8DF" Width="20" Height="20" />
+                  <app:Icon Kind="gearshape"  Width="20" Height="20" />
                 </Button>
-                <Button Classes="glass" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanPauseRecording}" Click="OnPauseRecording"
+                <Button Classes="surface tool" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanPauseRecording}" Click="OnPauseRecording"
                         ToolTip.Tip="{Binding PauseLabel}" AutomationProperties.Name="{Binding PauseLabel}">
                   <Panel>
-                    <app:Icon Kind="pause.fill" Foreground="#ECE8DF" Width="20" Height="20" IsVisible="{Binding !IsPaused}" />
+                    <app:Icon Kind="pause.fill"  Width="20" Height="20" IsVisible="{Binding !IsPaused}" />
                     <app:Icon Kind="play.fill" Foreground="#F0D48A" Width="20" Height="20" IsVisible="{Binding IsPaused}" />
                   </Panel>
                 </Button>
@@ -307,8 +289,8 @@
                   </Button>
                 </Panel>
 
-                <Button Classes="glass" Click="OnOpenFolder" ToolTip.Tip="{x:Static res:Text.OpenFolder}" AutomationProperties.Name="{x:Static res:Text.OpenFolder}">
-                  <app:Icon Kind="folder" Foreground="#ECE8DF" Width="20" Height="20" />
+                <Button Classes="surface tool" Click="OnOpenFolder" ToolTip.Tip="{x:Static res:Text.OpenFolder}" AutomationProperties.Name="{x:Static res:Text.OpenFolder}">
+                  <app:Icon Kind="folder"  Width="20" Height="20" />
                 </Button>
               </StackPanel>
             </Border>
