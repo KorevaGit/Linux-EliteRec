@@ -39,7 +39,7 @@
     <Style Selector="Button.surface.tool">
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
-      <Setter Property="CornerRadius" Value="10" /><!-- как Button.surface в EliteSIP -->
+      <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
       <Setter Property="Padding" Value="0" />
     </Style>
     <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
@@ -248,8 +248,8 @@
             </Border>
 
             <!-- Тулбар: до записи — настройки | запись | папка; в записи — пауза | стоп | папка -->
-            <Border Grid.Row="3" CornerRadius="12" Padding="13,9" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0"
-                    BoxShadow="0 3 9 0 #29000000">
+            <!-- Подложки нет: кнопки прямо на фоне окна, как на панели EliteSIP -->
+            <Border Grid.Row="3">
               <StackPanel Orientation="Horizontal" Spacing="22" HorizontalAlignment="Center">
                 <Button Name="SettingsButton" Classes="surface tool" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanChooseDevices}" Click="OnOpenSettings"
                         ToolTip.Tip="{x:Static res:Text.Settings}" AutomationProperties.Name="{x:Static res:Text.Settings}">
