@@ -272,14 +272,14 @@
 
                 <Panel>
                   <Button Name="StartRecordingButton" Classes="drop" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanStartRecording}" Click="OnStartRecording"
-                          ToolTip.Tip="{x:Static res:Text.StartRecording}" AutomationProperties.Name="{x:Static res:Text.StartRecording}">
+                          AutomationProperties.Name="{x:Static res:Text.StartRecording}">
                     <StackPanel Orientation="Horizontal" Spacing="9">
                       <Ellipse Width="13" Height="13" Fill="#FFE9E2" />
                       <TextBlock Text="{x:Static res:Text.StartRecording}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
                   <Button Classes="drop hot" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanStopRecording}" Click="OnStopRecording"
-                          ToolTip.Tip="{x:Static res:Text.Stop}" AutomationProperties.Name="{x:Static res:Text.Stop}">
+                          AutomationProperties.Name="{x:Static res:Text.Stop}">
                     <StackPanel Orientation="Horizontal" Spacing="9">
                       <Border Width="13" Height="13" CornerRadius="3.5" Background="#FFF6F2" />
                       <TextBlock Text="{x:Static res:Text.Stop}" VerticalAlignment="Center" />

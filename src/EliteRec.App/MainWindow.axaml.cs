@@ -329,6 +329,8 @@ public partial class MainWindow : Window
             string basePath = RecordingNames.NewBase(folder, DateTime.Now, format);
             var preferences = Model.Preferences;
             session.SetMixLevels((float)preferences.MicrophoneVolume, (float)preferences.SystemVolume);
+            // Оптимистичный отклик: яркая «Стоп» сразу, не дожидаясь такта аудиопотока
+            Model.UpdateRecording(session.Snapshot with { State = RecordingState.Recording });
             await session.StartRecordingAsync(() => new RecordingSink(basePath, format, mono: preferences.SaveMono));
             started = true;
         });
@@ -471,12 +473,22 @@ public partial class MainWindow : Window
 
     private async void OnStopRecording(object? sender, RoutedEventArgs e)
     {
-        await RunCommandAsync(session => session.StopRecordingAsync());
+        await RunCommandAsync(session =>
+        {
+            // Оптимистичный отклик: таблетка снова «Записать» сразу, пока файл дописывается
+            Model.UpdateRecording(session.Snapshot with { State = RecordingState.Preview }, busy: true);
+            return session.StopRecordingAsync();
+        });
         _updates.EndRecording();
         var files = _session?.Snapshot.Files;
-        if (!_closing) { Model.Apply(_devices); await RefreshPreviewAsync(); }
-        if (files is null || _closing || !File.Exists(files.StereoPath)) return;
+        if (files is null || _closing || !File.Exists(files.StereoPath))
+        {
+            if (!_closing) { Model.Apply(_devices); await RefreshPreviewAsync(); }
+            return;
+        }
+        // Сначала окно названия (запись уже на диске), устройства обновляем после — без задержки перед окном
         await SaveAsync(files);
+        if (!_closing) { Model.Apply(_devices); await RefreshPreviewAsync(); }
     }
 
     /// <summary>
