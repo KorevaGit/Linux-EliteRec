@@ -38,8 +38,11 @@ public static class AudioDeviceChanges
         var result = new List<AudioDeviceChange>();
         foreach (var direction in Enum.GetValues<AudioDeviceDirection>())
         {
-            var old = before.Devices(direction).ToDictionary(d => d.Id, StringComparer.Ordinal);
-            var current = after.Devices(direction).ToDictionary(d => d.Id, StringComparer.Ordinal);
+            // Индексатор вместо ToDictionary: дубликат имени — не повод ронять сравнение.
+            var old = new Dictionary<string, AudioDevice>(StringComparer.Ordinal);
+            foreach (var d in before.Devices(direction)) old[d.Id] = d;
+            var current = new Dictionary<string, AudioDevice>(StringComparer.Ordinal);
+            foreach (var d in after.Devices(direction)) current[d.Id] = d;
             foreach (var (id, device) in current)
             {
                 if (!old.TryGetValue(id, out var previous)) result.Add(new(AudioDeviceChangeKind.Added, id, direction));
