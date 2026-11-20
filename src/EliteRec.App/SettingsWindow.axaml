@@ -129,7 +129,7 @@
             </Border>
 
             <TextBlock Classes="caption" Text="ПРОВЕРКА ЗАПИСИ" Margin="0,8,0,0" />
-            <Border Classes="card" CornerRadius="14" Padding="14" BoxShadow="0 3 9 0 #29000000">
+            <Border Classes="card" CornerRadius="12" Padding="14" BoxShadow="0 3 9 0 #29000000">
               <StackPanel Spacing="12">
                 <TextBlock Text="{Binding TestStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
@@ -167,7 +167,7 @@
             </Border>
 
             <TextBlock Classes="caption" Text="{x:Static res:Text.UpdatesCaption}" Margin="0,8,0,0" />
-            <Border Classes="card" CornerRadius="14" Padding="14">
+            <Border Classes="card" CornerRadius="12" Padding="14">
               <StackPanel Spacing="10">
                 <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <Button Classes="pill" HorizontalAlignment="Left" Content="{x:Static res:Text.CheckUpdates}" IsEnabled="{Binding CanCheckUpdates}" Click="OnCheckUpdates" />

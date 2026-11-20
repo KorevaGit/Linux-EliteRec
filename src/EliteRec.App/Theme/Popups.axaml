@@ -55,4 +55,5 @@
   </Style>
   <Style Selector="ComboBoxItem:selected"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" /></Style>
   <Style Selector="ComboBoxItem:pointerover"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" /></Style>
+  <Style Selector="ComboBoxItem:selected:pointerover"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" /></Style>
 </Styles>
