@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using EliteRec.App.Resources;
 using EliteRec.Encoding;
+using EliteRec.Updates;
 
 namespace EliteRec.App;
 
@@ -20,6 +21,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     private bool? _micHeard, _systemHeard;
     private string? _testFile, _testError;
     private int _secondsLeft;
+    private bool _checkingUpdates;
+    private string _updateStatus;
 
     public SettingsModel(RecordingFormat format, bool testAvailable, string? folder = null, string defaultFolder = "",
         double microphoneVolume = 1, double systemVolume = 1)
@@ -30,6 +33,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
         _testAvailable = testAvailable;
         _folder = folder; DefaultFolder = defaultFolder;
         _microphoneVolume = Volume(microphoneVolume); _systemVolume = Volume(systemVolume);
+        _updateStatus = UpdateExchange.ReadStatus() ?? Text.Get("UpdateNoStatus");
     }
 
     public const double MinVolume = .25, MaxVolume = 2;
@@ -97,6 +101,29 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string? TestFile => _testFile;
     public bool CanListen => _testFile is not null && !_testing;
 
+    // Обновления: канал проверяет обновляльщик (root), приложение просит и показывает ответ.
+    public bool IsCheckingUpdates => _checkingUpdates;
+    public bool CanCheckUpdates => IsIdle && !_checkingUpdates && UpdateExchange.IsAvailable;
+    public string UpdateStatus
+    {
+        get => _updateStatus;
+        private set { _updateStatus = value; Changed(nameof(UpdateStatus)); }
+    }
+
+    public void BeginUpdateCheck()
+    {
+        _checkingUpdates = true;
+        Changed(nameof(IsCheckingUpdates), nameof(CanCheckUpdates));
+        UpdateStatus = Text.Get("UpdateChecking");
+    }
+
+    public void FinishUpdateCheck(string status)
+    {
+        _checkingUpdates = false;
+        Changed(nameof(IsCheckingUpdates), nameof(CanCheckUpdates));
+        UpdateStatus = status;
+    }
+
     /// <summary>Сторона «слышна», если пик за пробу громче −46 дБ: шум выключенного микрофона тише, речь — громче.</summary>
     public static bool Heard(float peak) => LevelWave.Level(peak) > .3;
 
@@ -127,7 +154,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
         ChangedAll();
     }
 
-    private void ChangedAll() => Changed(nameof(IsTesting), nameof(IsIdle), nameof(CanTest), nameof(MicLevel), nameof(SystemLevel),
+    private void ChangedAll() => Changed(nameof(IsTesting), nameof(IsIdle), nameof(CanTest), nameof(CanCheckUpdates), nameof(MicLevel), nameof(SystemLevel),
         nameof(TestStatus), nameof(HasResult), nameof(MicResult), nameof(SystemResult), nameof(MicHeard), nameof(SystemHeard),
         nameof(TestFile), nameof(CanListen));
 

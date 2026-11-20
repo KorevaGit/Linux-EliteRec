@@ -185,6 +185,14 @@
                 </StackPanel>
               </StackPanel>
             </Border>
+
+            <TextBlock Classes="caption" Text="{x:Static res:Text.UpdatesCaption}" Margin="0,8,0,0" />
+            <Border CornerRadius="14" Padding="14" Background="#0AFFFFFF" BorderBrush="#17FFFFFF" BorderThickness="1">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" FontSize="12" Foreground="#A9A397" />
+                <Button Classes="pill" HorizontalAlignment="Left" Content="{x:Static res:Text.CheckUpdates}" IsEnabled="{Binding CanCheckUpdates}" Click="OnCheckUpdates" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </DockPanel>

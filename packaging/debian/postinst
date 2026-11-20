@@ -16,6 +16,7 @@ case "$1" in
         if [ -d /run/systemd/system ]; then
             systemctl daemon-reload || true
             systemctl enable --now eliterec-updater.timer || true
+            systemctl enable --now eliterec-updater.path || true
         fi
         ;;
 esac

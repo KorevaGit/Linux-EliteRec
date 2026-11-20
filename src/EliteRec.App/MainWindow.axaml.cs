@@ -11,6 +11,7 @@ using EliteRec.Core.Audio;
 using EliteRec.Core.Recording;
 using EliteRec.Core.Settings;
 using EliteRec.Encoding;
+using EliteRec.Updates;
 
 namespace EliteRec.App;
 
@@ -89,6 +90,16 @@ public partial class MainWindow : Window
         };
         FindIncompleteRecordings();
         _ = StartTrayAsync();
+        _ = CheckUpdatesOnStartAsync();
+    }
+
+    /// <summary>Проверка обновлений при запуске, как у EliteSIP: не сразу — сначала окно и звук,
+    /// через минуту отметка в общем каталоге; eliterec-updater.path будит службу сразу.</summary>
+    private async Task CheckUpdatesOnStartAsync()
+    {
+        await Task.Delay(TimeSpan.FromMinutes(1));
+        if (_closing || !UpdateExchange.IsAvailable) return;
+        UpdateExchange.RequestCheck();
     }
 
     // Трей — только если панель его покажет (как в EliteSIP): иначе спрятанное окно не вернуть.

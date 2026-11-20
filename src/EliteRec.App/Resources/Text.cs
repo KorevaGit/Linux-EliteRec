@@ -38,4 +38,6 @@ public static class Text
     public static string Discard => Get(nameof(Discard));
     public static string FormatLabel => Get(nameof(FormatLabel));
     public static string OpenFolder => Get(nameof(OpenFolder));
+    public static string UpdatesCaption => Get(nameof(UpdatesCaption));
+    public static string CheckUpdates => Get(nameof(CheckUpdates));
 }

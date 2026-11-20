@@ -39,35 +39,57 @@
       </Setter>
     </Style>
     <Style Selector="Grid.wave.paused"><Setter Property="Opacity" Value="0.35" /></Style>
+    <!-- Кнопки с объёмом, как в EliteSIP: вертикальный градиент светлое сверху — тёмное снизу,
+         рамка и затемнение при нажатии. -->
     <Style Selector="Button.glass">
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
       <Setter Property="CornerRadius" Value="23" />
-      <Setter Property="Background" Value="#0AFFFFFF" />
-      <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#33FFFFFF" />
+          <GradientStop Offset="1" Color="#0DFFFFFF" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.glass:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#1AFFFFFF" />
-      <Setter Property="BorderBrush" Value="#33FFFFFF" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#44FFFFFF" />
+          <GradientStop Offset="1" Color="#1AFFFFFF" />
+        </LinearGradientBrush>
+      </Setter>
     </Style>
-    <Style Selector="Button.red">
-      <Setter Property="Width" Value="68" />
-      <Setter Property="Height" Value="68" />
-      <Setter Property="CornerRadius" Value="34" />
-      <Setter Property="Background" Value="Transparent" />
+    <Style Selector="Button.glass:pressed /template/ ContentPresenter"><Setter Property="Opacity" Value="0.75" /></Style>
+    <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
+         у «Стоп» — яркая красная со свечением: пишем или нет — видно издалека. -->
+    <Style Selector="Button.drop">
+      <Setter Property="Height" Value="46" />
+      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="CornerRadius" Value="23" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="#FFE9E2" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="14" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Surface" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                  BoxShadow="0 10 20 0 #73000000">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <!-- Кнопка записи: до записи бледная и без свечения, в записи — яркая красная со свечением:
-         пишем или нет — видно издалека -->
-    <Style Selector="Border.face">
-      <Setter Property="BoxShadow" Value="0 6 16 0 #66000000" />
+    <Style Selector="Button.drop /template/ Border#Surface">
       <Setter Property="Background">
         <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0" Color="#8C5B54" />
@@ -75,8 +97,18 @@
         </RadialGradientBrush>
       </Setter>
     </Style>
-    <Style Selector="Border.face.recording">
-      <Setter Property="BoxShadow" Value="0 0 24 0 #8CE05A47, 0 8 20 0 #80000000" />
+    <Style Selector="Button.drop:pointerover /template/ Border#Surface">
+      <Setter Property="Background">
+        <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
+          <GradientStop Offset="0" Color="#A26B62" />
+          <GradientStop Offset="1" Color="#6B423C" />
+        </RadialGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button.drop:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.8" /></Style>
+    <Style Selector="Button.drop:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Button.drop.hot /template/ Border#Surface">
+      <Setter Property="BoxShadow" Value="0 0 24 0 #8CE05A47, 0 10 22 0 #80000000" />
       <Setter Property="Background">
         <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0" Color="#FF8A74" />
@@ -84,20 +116,10 @@
         </RadialGradientBrush>
       </Setter>
     </Style>
-    <Style Selector="Button.red:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#1FFFFFFF" />
-    </Style>
     <!-- Точка у таймера: серая до записи, красная мигает в записи (по таймеру окна, не анимацией), жёлтая на паузе -->
     <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="#6D685E" /></Style>
     <Style Selector="Ellipse.dot.paused"><Setter Property="Fill" Value="#F0D48A" /></Style>
     <Style Selector="Ellipse.dot.live"><Setter Property="Fill" Value="#E05A47" /></Style>
-    <!-- Кольцо вокруг «Стоп», пока идёт запись. Без анимации: непрерывная перерисовка с частотой экрана
-         заметно грузит слабый ПК (A6), а яркая кнопка и мигающая точка и так говорят «пишем». -->
-    <Style Selector="Ellipse.ring"><Setter Property="Opacity" Value="0" /></Style>
-    <Style Selector="Ellipse.ring.live">
-      <Setter Property="Opacity" Value="0.45" />
-      <Setter Property="RenderTransform" Value="scale(1.2)" />
-    </Style>
     <Style Selector="Border.notice">
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="12,8" />
@@ -268,20 +290,21 @@
                   </Panel>
                 </Button>
 
-                <Panel Width="68" Height="68">
-                  <Ellipse Classes="ring" Classes.live="{Binding IsLive}" Stroke="#E05A47" StrokeThickness="2" IsHitTestVisible="False" />
-                  <Border Classes="face" Classes.recording="{Binding IsRecording}" CornerRadius="34">
-                    <Panel>
-                      <Button Name="StartRecordingButton" Classes="red" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanStartRecording}" Click="OnStartRecording"
-                              ToolTip.Tip="{x:Static res:Text.StartRecording}" AutomationProperties.Name="{x:Static res:Text.StartRecording}">
-                        <Ellipse Width="20" Height="20" Fill="#E6C9C3" />
-                      </Button>
-                      <Button Classes="red" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanStopRecording}" Click="OnStopRecording"
-                              ToolTip.Tip="{x:Static res:Text.Stop}" AutomationProperties.Name="{x:Static res:Text.Stop}">
-                        <Border Width="20" Height="20" CornerRadius="5" Background="#FFF3EE" />
-                      </Button>
-                    </Panel>
-                  </Border>
+                <Panel>
+                  <Button Name="StartRecordingButton" Classes="drop" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanStartRecording}" Click="OnStartRecording"
+                          ToolTip.Tip="{x:Static res:Text.StartRecording}" AutomationProperties.Name="{x:Static res:Text.StartRecording}">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <Ellipse Width="13" Height="13" Fill="#FFE9E2" />
+                      <TextBlock Text="{x:Static res:Text.StartRecording}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="drop hot" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanStopRecording}" Click="OnStopRecording"
+                          ToolTip.Tip="{x:Static res:Text.Stop}" AutomationProperties.Name="{x:Static res:Text.Stop}">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <Border Width="13" Height="13" CornerRadius="3.5" Background="#FFF6F2" />
+                      <TextBlock Text="{x:Static res:Text.Stop}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
                 </Panel>
 
                 <Button Classes="glass" Click="OnOpenFolder" ToolTip.Tip="{x:Static res:Text.OpenFolder}" AutomationProperties.Name="{x:Static res:Text.OpenFolder}">

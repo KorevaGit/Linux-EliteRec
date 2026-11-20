@@ -1,9 +1,10 @@
-[Unit]
-Description=EliteRec — такт обновлений
+# Такт обновляльщика: раз в 4 часа — манифест и возможная установка (как у EliteSIP). Проверка
+# при запуске приложения и по кнопке «Проверить обновления» не ждёт такта: отметка согласия
+# update-requested будит службу сразу (eliterec-updater.path).
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=10min
+OnUnitActiveSec=4h
 AccuracySec=1min
 
 [Install]

@@ -109,7 +109,7 @@ install -D -m 0644 "$root/packaging/autostart/eliterec.desktop" "$stage/etc/xdg/
 # Команда в терминале: eliterec (как у любой программы из меню — набрать и запустить).
 mkdir -p "$stage/usr/bin"
 ln -s /opt/eliterec/EliteRec "$stage/usr/bin/eliterec"
-for unit in eliterec-updater.service eliterec-updater.timer; do
+for unit in eliterec-updater.service eliterec-updater.timer eliterec-updater.path; do
     install -D -m 0644 "$root/packaging/systemd/$unit" "$stage/usr/lib/systemd/system/$unit"
 done
 for size in 16 32 48 64 128 256 512; do
