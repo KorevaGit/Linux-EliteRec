@@ -3,7 +3,7 @@
         xmlns:app="using:EliteRec.App"
         xmlns:res="using:EliteRec.App.Resources"
         x:Class="EliteRec.App.MainWindow" x:DataType="app:MainPanelModel"
-        Title="EliteRec" Width="380" Height="540" MinWidth="368" MinHeight="480"
+        Title="EliteRec" Width="380" Height="378" MinWidth="368" MinHeight="336"
         Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" 
         WindowStartupLocation="CenterScreen" Icon="avares://EliteRec.App/Assets/eliterec.png">
   <!-- Макет 6 «Стеклянная волна» (docs/PLAN.md, «Интерфейс»): слева Вы (L, золотой), справа Система (R, голубой).
