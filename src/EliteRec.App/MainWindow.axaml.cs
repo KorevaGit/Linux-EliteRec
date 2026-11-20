@@ -508,7 +508,10 @@ public partial class MainWindow : Window
     private async Task SaveAsync(RecordingFiles files)
     {
         if (!IsVisible) ShowFromTray();
-        string? title = await new TitleWindow(Path.GetFileName(files.StereoPath)).ShowDialog<string?>(this);
+        string? title = null;
+        try { title = await new TitleWindow(Path.GetFileName(files.StereoPath)).ShowDialog<string?>(this); }
+        // Запись уже на диске: сбой окна названия сохраняем файл без названия, не роняя процесс.
+        catch (Exception ex) { Console.Error.WriteLine("Окно названия: " + ex.Message); }
         try { files = RecordingNames.AddTitle(files, title); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError(ex.Message); }
         Model.SetSaved(files);

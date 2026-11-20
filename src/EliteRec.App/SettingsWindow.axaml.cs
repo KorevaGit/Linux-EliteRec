@@ -75,12 +75,18 @@ public partial class SettingsWindow : Window
 
     private async void OnChooseFolder(object? sender, RoutedEventArgs e)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        try
         {
-            Title = Text.Get("FolderCaption"), AllowMultiple = false,
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Model.FolderLabel),
-        });
-        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) Model.Folder = path;
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = Text.Get("FolderCaption"), AllowMultiple = false,
+                SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Model.FolderLabel),
+            });
+            if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) Model.Folder = path;
+        }
+        // Папку могли удалить, пока открыты настройки: без обработки async void роняет процесс.
+        catch (Exception ex) when (ex is DirectoryNotFoundException or UnauthorizedAccessException or IOException)
+        { Console.Error.WriteLine("Выбор папки: " + ex.Message); }
     }
 
     private void OnDefaultFolder(object? sender, RoutedEventArgs e) => Model.Folder = null;
