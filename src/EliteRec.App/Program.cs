@@ -75,5 +75,11 @@ internal static class Program
         return 0;
     }
 
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace();
+    // Без сеансового управления X11 (XSMP): приложение — фоновый рекордер, X-состояние не сохраняет.
+    // С участием оно не отвечало на SaveYourself, сеанс подвисал на ~20 с и отменял выключение
+    // (журнал 19.11, 13:14:00 — «SMLib reported an error … mOpcode 7»). Завершение у нас
+    // и так штатное: SIGTERM (PosixSignalRegistration) + DisposeAsync + Exit(0).
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect()
+        .With(new Avalonia.X11PlatformOptions { EnableSessionManagement = false })
+        .LogToTrace();
 }

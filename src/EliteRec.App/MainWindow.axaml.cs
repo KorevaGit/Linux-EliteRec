@@ -26,6 +26,11 @@ public partial class MainWindow : Window
     private int _generation;
     private bool _closing, _allowClose, _busy, _followingDevices;
     private DateTime _followRetry, _silentProbe;
+    // Пробы вернуться на молчащий микрофон: удавшаяся — снова через 2 с; неудачные — всё реже
+    // (2 → 10 → 30 с): гарнитура с приёмником в USB может молчать часами, каждая проба —
+    // открытие Pulse-стрима с ожиданием 1,5 с, на слабом ПК это лишний пробег несколько раз в минуту.
+    private static readonly TimeSpan ProbeStart = TimeSpan.FromSeconds(2), ProbeMax = TimeSpan.FromSeconds(30);
+    private TimeSpan _silentProbeDelay = ProbeStart;
     private string? _silentMicrophone;
     private Tray? _tray;
     private bool _quitting, _toldAboutTray;
@@ -48,14 +53,14 @@ public partial class MainWindow : Window
 
     public MainWindow() : this(CreateModel())
     {
-        Model.SelectionChanged += () => _ = RefreshPreviewAsync();
+        Model.SelectionChanged += () => _ = UnobservedAsync(RefreshPreviewAsync());
         _watch = new PulseDeviceWatch((snapshot, changes) => Dispatcher.UIThread.Post(() =>
         {
             if (_closing) return;
             _devices = snapshot;
             Model.Apply(snapshot);
-            _ = RefreshPreviewAsync();
-            _ = FollowDevicesAsync();
+            _ = UnobservedAsync(RefreshPreviewAsync());
+            _ = UnobservedAsync(FollowDevicesAsync());
         }), ex => Console.Error.WriteLine(ex.Message));
         _meterTimer.Tick += (_, _) =>
         {
@@ -78,8 +83,8 @@ public partial class MainWindow : Window
             Model.Animate = IsVisible && WindowState != WindowState.Minimized;
             // Окно не видно и запись не идёт — захват ни к чему: на слабом ПК это несколько процентов
             // ядра весь день. Вернётся окно — захват откроется снова.
-            if (Model.Animate) _ = RefreshPreviewAsync();
-            else _ = SuspendPreviewAsync();
+            if (Model.Animate) _ = UnobservedAsync(RefreshPreviewAsync());
+            else _ = UnobservedAsync(SuspendPreviewAsync());
             PaceTimer();
         };
         FindIncompleteRecordings();
@@ -110,7 +115,7 @@ public partial class MainWindow : Window
     // В трее до записи захват закрыт (экономия на слабом ПК) — сначала открыть его, потом писать.
     private async void StartFromTrayAsync()
     {
-        if (_session is null) await RefreshPreviewAsync(force: true);
+        if (_session is null) await UnobservedAsync(RefreshPreviewAsync(true));
         OnStartRecording(null, new RoutedEventArgs());
     }
 
@@ -138,6 +143,16 @@ public partial class MainWindow : Window
                 or nameof(MainPanelModel.Output) or nameof(MainPanelModel.Outputs)) ShowChosenDevices();
         };
         ShowChosenDevices();
+    }
+
+    /// <summary>
+    /// Задачи без ожидания (таймер, события устройств): сбой не должен остаться незамеченным и
+    /// упасть в unobserved-исключение — журнал stderr и никакого падения интерфейса.
+    /// </summary>
+    private static async Task UnobservedAsync(Task task)
+    {
+        try { await task; }
+        catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
     }
 
     private bool _showingDevices;
@@ -182,8 +197,11 @@ public partial class MainWindow : Window
             Model.UpdateRecording(session.Snapshot);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException or DllNotFoundException)
+        catch (Exception ex)
         {
+            // Полный список причин отказа libpulse не выразить фильтром (EntryPointNotFound,
+            // сбои при перечислении устройств) — иначе сбой уйдёт в unobserved и станет тихим.
+            Console.Error.WriteLine(ex.Message);
             if (!_closing && generation == _generation) ShowError(ex.Message);
         }
         finally
@@ -226,7 +244,8 @@ public partial class MainWindow : Window
     /// Во время записи держит источники в согласии с правилами <see cref="RecordingRoute"/>:
     /// пропало выбранное — системное, вернулось — снова оно, «Системный» следует за умолчанием.
     /// Выбранный микрофон, присылающий ровно нули дольше <see cref="SilenceLimit"/> (гарнитура
-    /// выключена, приёмник в USB), обходится так же; раз в 2 с проба вернуться — только если он зазвучал.
+    /// выключена, приёмник в USB), обходится так же; проба вернуться — если он зазвучал,
+/// неудачные пробы — всё реже, от 2 с до 30 с.
     /// </summary>
     private async Task FollowDevicesAsync()
     {
@@ -235,7 +254,10 @@ public partial class MainWindow : Window
         var preferred = RecordingRoute.For(_devices, Model.Preferences.MicrophoneId, Model.Preferences.OutputId);
         if (_silentMicrophone is null && current.MicrophoneSource is { } source && source == preferred.MicrophoneSource
             && current.MicrophoneSilenceSeconds > SilenceLimit)
+        {
             _silentMicrophone = source;
+            _silentProbeDelay = ProbeStart;
+        }
         else if (_silentMicrophone is { } silent && (preferred.MicrophoneSource != silent
             || (current.MicrophoneSource == silent && current.MicrophoneSilenceSeconds < 1)))
             _silentMicrophone = null; // выбор сменился, устройство пропало или снова звучит
@@ -244,10 +266,14 @@ public partial class MainWindow : Window
         {
             if (_silentMicrophone is { } probe && current.MicrophoneSource != probe && DateTime.UtcNow >= _silentProbe)
             {
-                _silentProbe = DateTime.UtcNow.AddSeconds(2);
                 if (await session.SwitchSourceAsync(AudioChannel.Microphone, probe,
                         Note("MicrophoneNote", DeviceName(_devices.Inputs.FirstOrDefault(d => d.Id == probe)), false), requireSound: true))
-                { _silentMicrophone = null; current = session.Snapshot; }
+                { _silentMicrophone = null; _silentProbeDelay = ProbeStart; current = session.Snapshot; }
+                else
+                {
+                    _silentProbeDelay = _silentProbeDelay * 5 < ProbeMax ? _silentProbeDelay * 5 : ProbeMax;
+                    _silentProbe = DateTime.UtcNow.Add(_silentProbeDelay);
+                }
             }
             var desired = RecordingRoute.For(_devices, Model.Preferences.MicrophoneId, Model.Preferences.OutputId, _silentMicrophone);
             if (current.MicrophoneSource != desired.MicrophoneSource)
@@ -259,10 +285,15 @@ public partial class MainWindow : Window
                     Note("SystemNote", DeviceName(_devices.Outputs.FirstOrDefault(d => d.CaptureSourceId == desired.SystemSource)), desired.SystemFallback));
             Model.SetRoute(desired, silentSource: _silentMicrophone);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or TimeoutException)
+        catch (Exception ex)
         {
             _followRetry = DateTime.UtcNow.AddSeconds(2);
-            Model.SetRoute(RecordingRoute.For(_devices, Model.Preferences.MicrophoneId, Model.Preferences.OutputId, _silentMicrophone), ex.Message, _silentMicrophone);
+            // Сессия закрыта или умерла — переключение источников уже ни к чему; это шум, а не
+            // ошибка маршрута, в интерфейсе её нет (состояние покажет таймер).
+            if (session.Snapshot.State is RecordingState.Closed or RecordingState.Faulted)
+                Console.Error.WriteLine("Следование устройствам: " + ex.Message);
+            else
+                Model.SetRoute(RecordingRoute.For(_devices, Model.Preferences.MicrophoneId, Model.Preferences.OutputId, _silentMicrophone), ex.Message, _silentMicrophone);
         }
         finally { _followingDevices = false; }
     }
@@ -344,8 +375,11 @@ public partial class MainWindow : Window
             await session.StopRecordingAsync();
             settings.Finish(microphone, system, session.Snapshot.Files?.StereoPath);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
-        { settings.Fail(ex.Message); }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            settings.Fail(ex.Message);
+        }
         finally
         {
             _updates.EndRecording();
@@ -455,8 +489,12 @@ public partial class MainWindow : Window
         Model.SetCommandError(null);
         Model.UpdateRecording(_session.Snapshot, busy: true);
         try { await command(_session); }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
-        { ShowError(ex.Message); }
+        catch (Exception ex)
+        {
+            // Обработчики кнопок — async void: непойманное исключение здесь роняет процесс.
+            Console.Error.WriteLine(ex.Message);
+            ShowError(ex.Message);
+        }
         finally
         {
             _busy = false;

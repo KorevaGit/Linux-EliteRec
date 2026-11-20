@@ -15,6 +15,8 @@ public sealed class PulseDeviceWatch : IAsyncDisposable
     private readonly AutoResetEvent _changed = new(false);
     private readonly Action<AudioDeviceSnapshot, IReadOnlyList<AudioDeviceChange>> _onChange;
     private readonly Action<Exception>? _observerError;
+    private readonly Action? _injectedWatch;
+    private readonly int _retryMilliseconds;
     private readonly Task _worker;
     private AudioDeviceSnapshot _last = AudioDeviceSnapshot.Unavailable("Ожидание аудиосервера.");
     private readonly object _disposeGate = new();
@@ -22,25 +24,48 @@ public sealed class PulseDeviceWatch : IAsyncDisposable
 
     public PulseDeviceWatch(Action<AudioDeviceSnapshot, IReadOnlyList<AudioDeviceChange>> onChange,
         Action<Exception>? observerError = null)
+        : this(onChange, observerError, null, 1000) { }
+
+    /// <summary>Тестовый вход: тело одной попытки и пауза между попытками — без libpulse.</summary>
+    internal PulseDeviceWatch(Action<AudioDeviceSnapshot, IReadOnlyList<AudioDeviceChange>> onChange,
+        Action<Exception>? observerError, Action? watch, int retryMilliseconds)
     {
         _onChange = onChange;
         _observerError = observerError;
+        _injectedWatch = watch;
+        _retryMilliseconds = retryMilliseconds;
         _worker = Task.Factory.StartNew(Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     private void Run()
     {
+        Action watch = _injectedWatch ?? WatchConnection;
         while (!_stop.IsCancellationRequested)
         {
-            try { WatchConnection(); }
+            try
+            {
+                watch();
+                // WatchConnection выходит только по отмене; тестовое тело может выйти и само.
+                break;
+            }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { break; }
             catch (Exception ex) when (PulseDeviceCatalog.IsServerFailure(ex))
             {
                 Publish(AudioDeviceSnapshot.Unavailable(ex.Message), force: _last.ServerAvailable);
-                _stop.Token.WaitHandle.WaitOne(1000);
+                WaitRetry();
+            }
+            catch (Exception ex)
+            {
+                // Отказ не аудиосервера (дефект кода): соединение уже закрыто using'ом, повтор
+                // безопасен. Раньше worker здесь умирал навсегда — слежение за устройствами
+                // молча отключалось до перезапуска приложения.
+                try { _observerError?.Invoke(ex); } catch { /* Наблюдатель не должен остановить worker. */ }
+                WaitRetry();
             }
         }
     }
+
+    private void WaitRetry() => _stop.Token.WaitHandle.WaitOne(_retryMilliseconds);
 
     private unsafe void WatchConnection()
     {
