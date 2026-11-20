@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         }), ex => Console.Error.WriteLine(ex.Message));
         _meterTimer.Tick += (_, _) =>
         {
+
             if (_closing || _session is null) return;
             // Пока идёт команда («Записать»/«Стоп»), на экране её оптимистичный отклик —
             // не откатываем вид к ещё не подтверждённому такту воркера (иначе «Стоп» мигает в «Записать»).

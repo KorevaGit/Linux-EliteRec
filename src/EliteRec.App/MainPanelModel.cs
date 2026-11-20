@@ -122,10 +122,13 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     }
 
     /// <summary>Только волна, без кнопок: пока идёт команда («Записать»/«Стоп»), на экране
-    /// её оптимистичный отклик, а волна визуализации не должна замирать.</summary>
+    /// её оптимистичный отклик, а волна визуализации не должна замирать. Состояние не
+    /// проверяем: команда исполняется воркером на ~250 мс позже реального времени
+    /// (буферный запас сведения), и всё это время снапшот ещё в прежнем состоянии —
+    /// уровни в нём живые, волне они и нужны.</summary>
     public void UpdateWave(RecordingSnapshot? recording)
     {
-        if (recording is not null && Animate && recording.State is RecordingState.Recording or RecordingState.Paused)
+        if (recording is not null && Animate)
             Wave.Add(_clock.Elapsed.TotalSeconds, recording.MicrophonePeak, recording.SystemPeak, recording.State == RecordingState.Paused);
     }
 
