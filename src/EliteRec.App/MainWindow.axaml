@@ -3,7 +3,7 @@
         xmlns:app="using:EliteRec.App"
         xmlns:res="using:EliteRec.App.Resources"
         x:Class="EliteRec.App.MainWindow" x:DataType="app:MainPanelModel"
-        Title="EliteRec" Width="380" Height="520" MinWidth="368" MinHeight="460"
+        Title="EliteRec" Width="380" Height="600" MinWidth="368" MinHeight="520"
         Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" 
         WindowStartupLocation="CenterScreen" Icon="avares://EliteRec.App/Assets/eliterec.png">
   <!-- Макет 6 «Стеклянная волна» (docs/PLAN.md, «Интерфейс»): слева Вы (L, золотой), справа Система (R, голубой).
@@ -46,7 +46,7 @@
          у «Стоп» — яркая красная со свечением: пишем или нет — видно издалека. -->
     <Style Selector="Button.drop">
       <Setter Property="Focusable" Value="False" />
-      <Setter Property="Height" Value="46" />
+      <Setter Property="Height" Value="60" />
       <Setter Property="Width" Value="150" /><!-- одинаковая у «Записать» и «Стоп»: капсула не прыгает -->
       <Setter Property="Padding" Value="18,0" />
       <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
