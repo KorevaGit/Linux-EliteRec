@@ -78,7 +78,7 @@
   <data name="HiddenToTrayTitle" xml:space="preserve"><value>EliteRec работает в трее</value></data>
   <data name="HiddenToTrayBody" xml:space="preserve"><value>Окно скрыто — запись и настройки доступны из значка в трее.</value></data>
   <data name="TitleCaption" xml:space="preserve"><value>НАЗВАНИЕ ЗАПИСИ</value></data>
-  <data name="TitleSave" xml:space="preserve"><value>Сменить имя</value></data>
+  <data name="TitleSave" xml:space="preserve"><value>Сохранить имя</value></data>
   <data name="SaveRecording" xml:space="preserve"><value>Запись сохранена</value></data>
   <data name="FolderCaption" xml:space="preserve"><value>ПАПКА ЗАПИСЕЙ</value></data>
   <data name="FolderChange" xml:space="preserve"><value>Изменить…</value></data>

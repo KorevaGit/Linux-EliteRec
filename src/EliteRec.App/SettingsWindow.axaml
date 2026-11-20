@@ -31,8 +31,16 @@
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
     </Style>
     <Style Selector="ListBox.formats ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="#1FD6B35C" />
-      <Setter Property="BorderBrush" Value="#99D6B35C" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#E5C46F" />
+          <GradientStop Offset="1" Color="#C5A04F" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#EFCF7E" />
+    </Style>
+    <Style Selector="ListBox.formats ListBoxItem:selected TextBlock">
+      <Setter Property="Foreground" Value="#242424" />
     </Style>
     <Style Selector="ProgressBar.meter">
       <Setter Property="Background" Value="{DynamicResource SettingsTrackBrush}" />
@@ -64,12 +72,12 @@
     <Border Classes="frame-inner">
       <DockPanel>
         <app:TitleBar DockPanel.Dock="Top" />
-        <StackPanel DockPanel.Dock="Bottom" Margin="22,10,22,18" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,10,8,18" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
           <Button Classes="pill" Content="{x:Static res:Text.Cancel}" IsEnabled="{Binding IsIdle}" Click="OnCancel" />
           <Button Name="SaveButton" Classes="pill primary" Content="{x:Static res:Text.Save}" IsEnabled="{Binding IsIdle}" Click="OnSave" />
         </StackPanel>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="22,12,22,6" Spacing="12">
+          <StackPanel Margin="8,12,8,6" Spacing="12">
             <TextBlock Classes="caption" Text="ФОРМАТ ЗАПИСИ" />
             <ListBox Classes="formats" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}" IsEnabled="{Binding IsIdle}"
                      AutomationProperties.Name="Формат записи">
@@ -129,7 +137,7 @@
             </Border>
 
             <TextBlock Classes="caption" Text="ПРОВЕРКА ЗАПИСИ" Margin="0,8,0,0" />
-            <Border Classes="card" CornerRadius="12" Padding="14" BoxShadow="0 3 9 0 #29000000">
+            <Border Classes="card" CornerRadius="12" BoxShadow="0 3 7 0 #16000000">
               <StackPanel Spacing="12">
                 <TextBlock Text="{Binding TestStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
@@ -167,7 +175,7 @@
             </Border>
 
             <TextBlock Classes="caption" Text="{x:Static res:Text.UpdatesCaption}" Margin="0,8,0,0" />
-            <Border Classes="card" CornerRadius="12" Padding="14">
+            <Border Classes="card" CornerRadius="12">
               <StackPanel Spacing="10">
                 <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <Button Classes="pill" HorizontalAlignment="Left" Content="{x:Static res:Text.CheckUpdates}" IsEnabled="{Binding CanCheckUpdates}" Click="OnCheckUpdates" />

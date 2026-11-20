@@ -63,7 +63,7 @@
   <Style Selector="Button.pill">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="Height" Value="40" />
-    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="CornerRadius" Value="10" /><!-- как Button.pill в EliteSIP -->
     <Setter Property="Padding" Value="18,0" />
     <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PillEdgeBrush}" />
@@ -130,7 +130,7 @@
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
     <Setter Property="CornerRadius" Value="12" />
-    <Setter Property="Padding" Value="14" />
+    <Setter Property="Padding" Value="13,9" /><!-- отступы карточки из EliteSIP (SettingsKit) -->
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
     <Setter Property="BoxShadow" Value="0 3 7 0 #16000000" />

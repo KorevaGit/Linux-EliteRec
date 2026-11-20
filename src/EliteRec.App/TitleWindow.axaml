@@ -34,7 +34,7 @@
     <Border Classes="frame-inner">
       <DockPanel>
         <app:TitleBar DockPanel.Dock="Top" />
-        <StackPanel Margin="22,10,22,20" Spacing="14">
+        <StackPanel Margin="8,10,8,20" Spacing="14">
           <TextBlock Text="{x:Static res:Text.TitleCaption}" FontSize="11" FontWeight="Bold" LetterSpacing="1" Foreground="{DynamicResource TextTertiaryBrush}" />
           <!-- Имя файла как есть, дальше — поле, куда дописать название: видно, что именно получится -->
           <Border Classes="name">
