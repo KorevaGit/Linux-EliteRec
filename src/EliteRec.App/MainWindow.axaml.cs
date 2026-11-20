@@ -347,13 +347,18 @@ public partial class MainWindow : Window
     {
         var preferences = Model.Preferences;
         var settings = new SettingsModel(Model.Format, Model.CanStartRecording, preferences.Folder, DefaultRecordingsFolder(),
-            preferences.MicrophoneVolume, preferences.SystemVolume) { SaveMono = preferences.SaveMono };
+            preferences.MicrophoneVolume, preferences.SystemVolume)
+        {
+            SaveMono = preferences.SaveMono,
+            OpenFolderOnFinish = preferences.OpenFolderOnFinish,
+        };
         string folder = Path.Combine(Path.GetTempPath(), "EliteRec-check-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
             if (await new SettingsWindow(settings, s => RunSelfTestAsync(s, folder)).ShowDialog<bool>(this))
             {
-                Model.ApplySettings(settings.SelectedFormat.Value, settings.Folder, settings.SaveMono, settings.MicrophoneVolume, settings.SystemVolume);
+                Model.ApplySettings(settings.SelectedFormat.Value, settings.Folder, settings.SaveMono, settings.MicrophoneVolume, settings.SystemVolume,
+                    settings.OpenFolderOnFinish);
                 FindIncompleteRecordings(); // в новой папке могут быть свои незавершённые записи
             }
         }
@@ -505,7 +510,8 @@ public partial class MainWindow : Window
         try { files = RecordingNames.AddTitle(files, title); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError(ex.Message); }
         Model.SetSaved(files);
-        if (!await Desktop.ShowFilesAsync(files.All)) OpenFolder(Path.GetDirectoryName(files.StereoPath)!);
+        if (Model.Preferences.OpenFolderOnFinish && !await Desktop.ShowFilesAsync(files.All))
+            OpenFolder(Path.GetDirectoryName(files.StereoPath)!);
     }
 
     private async Task RunCommandAsync(Func<IRecordingSession, Task> command)

@@ -109,7 +109,8 @@
                     <TextBlock Text="Клиент — справа" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </StackPanel>
-                <CheckBox Content="{x:Static res:Text.SaveMono}" IsChecked="{Binding SaveMono, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
+                <CheckBox Classes="switch" Content="{x:Static res:Text.SaveMono}" IsChecked="{Binding SaveMono, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
+                <CheckBox Classes="switch" Content="{x:Static res:Text.OpenFolderOnFinish}" IsChecked="{Binding OpenFolderOnFinish, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
                 <StackPanel Spacing="8" IsVisible="{Binding SaveMono}">
                   <Grid ColumnDefinitions="22,*,52" ColumnSpacing="10">
                     <app:Icon Kind="mic.fill" Foreground="#D6B35C" Width="18" Height="18" VerticalAlignment="Center" />

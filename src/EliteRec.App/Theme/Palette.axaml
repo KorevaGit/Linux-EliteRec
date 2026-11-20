@@ -18,8 +18,7 @@
   <SolidColorBrush x:Key="SurfaceBrush" Color="#363636" />
   <SolidColorBrush x:Key="ControlBorderBrush" Color="#20FFFFFF" />
   <SolidColorBrush x:Key="AccentBrush" Color="#FFD8C6A5" />
-  <!-- Наведение кнопки канала микрофона — чуть светлее золота; верхняя грань пилюли — совсем призрачная (объём, а не белая полоса) -->
-  <SolidColorBrush x:Key="MicrophoneHoverBrush" Color="#FFE6C470" />
+  <!-- Верхняя грань пилюли — совсем призрачная: объём, а не белая полоса -->
   <SolidColorBrush x:Key="PillEdgeBrush" Color="#0FFFFFFF" />
   <SolidColorBrush x:Key="CautionBrush" Color="#FFFCA02E" />
   <SolidColorBrush x:Key="SettingsGreenBrush" Color="#78CD61" />

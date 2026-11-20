@@ -7,8 +7,10 @@ namespace EliteRec.Core.Settings;
 // Folder — папка записей; null — «Записи EliteRec» на рабочем столе.
 // SaveMono — кроме стерео (L — микрофон, R — система) писать и общий моно-файл; по умолчанию нет.
 // MicrophoneVolume / SystemVolume — громкости сторон в общем моно-файле, 1 — как есть.
+// OpenFolderOnFinish — в конце записи показывать файлы в проводнике (иначе молча в папке); по умолчанию да.
 public sealed record DevicePreferences(string? MicrophoneId = null, string? OutputId = null, string Format = "mp3",
-    string? Folder = null, double MicrophoneVolume = 1, double SystemVolume = 1, bool SaveMono = false);
+    string? Folder = null, double MicrophoneVolume = 1, double SystemVolume = 1, bool SaveMono = false,
+    bool OpenFolderOnFinish = true);
 
 public sealed class DevicePreferencesStore(string path)
 {

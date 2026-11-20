@@ -362,9 +362,10 @@ public class PanelTests
 
         List<DevicePreferences> saved = [];
         var model = new MainPanelModel(new(), saved.Add);
-        model.ApplySettings(RecordingFormat.Opus, settings.Folder, saveMono: true, settings.MicrophoneVolume, settings.SystemVolume);
+        model.ApplySettings(RecordingFormat.Opus, settings.Folder, saveMono: true, settings.MicrophoneVolume, settings.SystemVolume,
+            openFolderOnFinish: false);
         var written = Assert.Single(saved);
-        Assert.Equal(("opus", "/data/calls", true, 2.0, .5), (written.Format, written.Folder, written.SaveMono, written.MicrophoneVolume, written.SystemVolume));
+        Assert.Equal(("opus", "/data/calls", true, 2.0, .5, false), (written.Format, written.Folder, written.SaveMono, written.MicrophoneVolume, written.SystemVolume, written.OpenFolderOnFinish));
     }
 
     [Fact]

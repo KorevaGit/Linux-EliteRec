@@ -85,6 +85,7 @@
   <data name="FolderDefault" xml:space="preserve"><value>По умолчанию</value></data>
   <data name="MixCaption" xml:space="preserve"><value>ФАЙЛЫ ЗАПИСИ</value></data>
   <data name="SaveMono" xml:space="preserve"><value>Также сохранять общий файл (моно)</value></data>
+  <data name="OpenFolderOnFinish" xml:space="preserve"><value>Открывать папку в конце записи</value></data>
   <data name="UpdateInstalling" xml:space="preserve"><value>Сейчас ставится обновление EliteRec — меньше минуты. Программа перезапустится сама, тогда начните запись.</value></data>
   <data name="UpdatesCaption" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
   <data name="CheckUpdates" xml:space="preserve"><value>Проверить обновления</value></data>

@@ -45,6 +45,14 @@ public sealed class SettingsModel : INotifyPropertyChanged
         get => _saveMono;
         set { _saveMono = value; Changed(nameof(SaveMono)); }
     }
+    private bool _openFolderOnFinish = true;
+
+    /// <summary>В конце записи показывать файлы в проводнике (иначе молча лежат в папке).</summary>
+    public bool OpenFolderOnFinish
+    {
+        get => _openFolderOnFinish;
+        set { _openFolderOnFinish = value; Changed(nameof(OpenFolderOnFinish)); }
+    }
     private string? _folder;
     private double _microphoneVolume, _systemVolume;
 
