@@ -57,6 +57,64 @@
     <Setter Property="Height" Value="22" />
   </Style>
 
+  <!-- Пилюля: свой шаблон с Border#Surface — наведение красится со скруглением
+       (дефолтный шаблон SimpleTheme красит ховер прямоугольником на ContentPresenter);
+       верхняя грань — призрачная PillEdgeBrush: объём без белой полосы -->
+  <Style Selector="Button.pill">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="18,0" />
+    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PillEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}" BoxShadow="0 3 9 0 #29000000">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.pill /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.pill:pointerover /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+  </Style>
+  <Style Selector="Button.pill:pressed /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+  </Style>
+  <Style Selector="Button.pill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <Style Selector="Button.pill:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- Акцентная пилюля («Сохранить»): на светлой акцентной кисти — тёмный текст,
+       иначе белый не читается; наведение — чуть светлее акцента (EliteSIP surface) -->
+  <Style Selector="Button.pill.primary">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="#242424" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.pill.primary:pointerover /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+  </Style>
+  <Style Selector="Button.pill.primary:pressed /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
   <!-- Карточка настроек — как Border.card в EliteSIP. -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />

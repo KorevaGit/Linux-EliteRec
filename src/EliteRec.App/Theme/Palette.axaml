@@ -18,6 +18,9 @@
   <SolidColorBrush x:Key="SurfaceBrush" Color="#363636" />
   <SolidColorBrush x:Key="ControlBorderBrush" Color="#20FFFFFF" />
   <SolidColorBrush x:Key="AccentBrush" Color="#FFD8C6A5" />
+  <!-- Наведение акцентной кнопки — чуть светлее акцента; верхняя грань пилюли — совсем призрачная (объём, а не белая полоса) -->
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFE4D5B8" />
+  <SolidColorBrush x:Key="PillEdgeBrush" Color="#0FFFFFFF" />
   <SolidColorBrush x:Key="CautionBrush" Color="#FFFCA02E" />
   <SolidColorBrush x:Key="SettingsGreenBrush" Color="#78CD61" />
   <SolidColorBrush x:Key="SettingsTrackBrush" Color="#484848" />

@@ -43,30 +43,7 @@
       <Setter Property="Maximum" Value="1" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.pill">
-      <Setter Property="Height" Value="40" />
-      <Setter Property="CornerRadius" Value="20" />
-      <Setter Property="Padding" Value="18,0" />
-      <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-    </Style>
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="White" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Opacity" Value="0.88" />
-    </Style>
+    <!-- Пилюли и акцентная «Сохранить» — глобальные Button.pill / Button.pill.primary (Theme/Controls.axaml) -->
     <Style Selector="TextBlock.result"><Setter Property="Foreground" Value="{DynamicResource CautionBrush}" /></Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
