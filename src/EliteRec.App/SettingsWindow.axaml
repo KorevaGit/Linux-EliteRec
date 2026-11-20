@@ -121,10 +121,19 @@
             <TextBlock Classes="caption" Text="{x:Static res:Text.MixCaption}" Margin="0,8,0,0" />
             <Border Classes="card">
               <StackPanel Spacing="10">
-                <TextBlock Text="{x:Static res:Text.FilesHint}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <!-- Вместо абзаца — легенда каналов цветными точками (левый/правый — как в волне) -->
+                <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource MicrophoneBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="Вы — слева" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource SystemBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="Клиент — справа" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
                 <CheckBox Content="{x:Static res:Text.SaveMono}" IsChecked="{Binding SaveMono, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
                 <StackPanel Spacing="8" IsVisible="{Binding SaveMono}">
-                  <TextBlock Text="{x:Static res:Text.MixHint}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                   <Grid ColumnDefinitions="22,*,52" ColumnSpacing="10">
                     <app:Icon Kind="mic.fill" Foreground="#D6B35C" Width="18" Height="18" VerticalAlignment="Center" />
                     <Slider Grid.Column="1" Classes="volume gold" Minimum="0.25" Maximum="2" Value="{Binding MicrophoneVolume, Mode=TwoWay}"

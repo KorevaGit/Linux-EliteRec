@@ -63,7 +63,7 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Border Name="Surface" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
-                  BoxShadow="0 10 20 0 #73000000">
+                  BoxShadow="0 3 9 0 #29000000">
             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               Foreground="{TemplateBinding Foreground}"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -79,18 +79,12 @@
         </RadialGradientBrush>
       </Setter>
     </Style>
-    <Style Selector="Button.drop:pointerover /template/ Border#Surface">
-      <Setter Property="Background">
-        <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
-          <GradientStop Offset="0" Color="#A26B62" />
-          <GradientStop Offset="1" Color="#6B423C" />
-        </RadialGradientBrush>
-      </Setter>
-    </Style>
-    <Style Selector="Button.drop:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.8" /></Style>
+    <!-- Наведение/нажатие — как у акцентных кнопок EliteSIP: та же заливка, приглушение -->
+    <Style Selector="Button.drop:pointerover /template/ Border#Surface"><Setter Property="Opacity" Value="0.88" /></Style>
+    <Style Selector="Button.drop:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.75" /></Style>
     <Style Selector="Button.drop:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
     <Style Selector="Button.drop.hot /template/ Border#Surface">
-      <Setter Property="BoxShadow" Value="0 0 24 0 #8CE05A47, 0 10 22 0 #80000000" />
+      <Setter Property="BoxShadow" Value="0 0 24 0 #8CE05A47, 0 3 9 0 #29000000" />
       <Setter Property="Background">
         <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0" Color="#FF8A74" />

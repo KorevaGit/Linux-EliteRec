@@ -48,12 +48,12 @@
   <data name="SilentNote" xml:space="preserve"><value>(выбранное устройство молчит — выключено?)</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Открыть папку записей</value></data>
   <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
-  <data name="FormatMp3" xml:space="preserve"><value>Компактный, удобно отправлять</value></data>
-  <data name="FormatFlac" xml:space="preserve"><value>Без потерь, файл крупнее</value></data>
-  <data name="FormatOpus" xml:space="preserve"><value>Самый компактный, речь звучит чисто</value></data>
-  <data name="FormatWav" xml:space="preserve"><value>Без сжатия, самый крупный</value></data>
+  <data name="FormatMp3" xml:space="preserve"><value>Компактный</value></data>
+  <data name="FormatFlac" xml:space="preserve"><value>Без потерь</value></data>
+  <data name="FormatOpus" xml:space="preserve"><value>Чистая речь</value></data>
+  <data name="FormatWav" xml:space="preserve"><value>Макс. качество</value></data>
   <data name="SelfTest" xml:space="preserve"><value>Проверка записи</value></data>
-  <data name="SelfTestHint" xml:space="preserve"><value>Скажите фразу и включите любой звук на компьютере — запишем {0} секунд и проверим обе стороны.</value></data>
+  <data name="SelfTestHint" xml:space="preserve"><value>Скажите фразу и включите звук — проверим {0} с.</value></data>
   <data name="SelfTestRun" xml:space="preserve"><value>Проверить</value></data>
   <data name="SelfTestRunning" xml:space="preserve"><value>Идёт проверка… {0} с</value></data>
   <data name="SelfTestUnavailable" xml:space="preserve"><value>Проверка доступна, когда оба устройства на месте и запись не идёт.</value></data>
@@ -85,13 +85,11 @@
   <data name="FolderDefault" xml:space="preserve"><value>По умолчанию</value></data>
   <data name="MixCaption" xml:space="preserve"><value>ФАЙЛЫ ЗАПИСИ</value></data>
   <data name="SaveMono" xml:space="preserve"><value>Также сохранять общий файл (моно)</value></data>
-  <data name="FilesHint" xml:space="preserve"><value>Основной файл — стерео: слева вы, справа клиент. Его отправляют на расшифровку.</value></data>
-  <data name="MixHint" xml:space="preserve"><value>Громкость сторон в общем файле. Стерео-файл не меняется.</value></data>
   <data name="UpdateInstalling" xml:space="preserve"><value>Сейчас ставится обновление EliteRec — меньше минуты. Программа перезапустится сама, тогда начните запись.</value></data>
   <data name="UpdatesCaption" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
   <data name="CheckUpdates" xml:space="preserve"><value>Проверить обновления</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Проверяем канал обновлений…</value></data>
-  <data name="UpdateNoStatus" xml:space="preserve"><value>Проверок ещё не было — такт обновляльщика раз в 4 часа, при запуске программы проверка тоже идёт.</value></data>
-  <data name="UpdateNoAnswer" xml:space="preserve"><value>Обновляльщик не ответил за 5 минут: проверьте журнал службы eliterec-updater.</value></data>
+  <data name="UpdateNoStatus" xml:space="preserve"><value>Проверок ещё не было.</value></data>
+  <data name="UpdateNoAnswer" xml:space="preserve"><value>Обновляльщик не ответил. Журнал: eliterec-updater.</value></data>
   <data name="UpdateUnavailable" xml:space="preserve"><value>Обновления — в установленном пакете (запуск не из него).</value></data>
 </root>

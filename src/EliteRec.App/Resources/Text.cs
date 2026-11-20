@@ -15,9 +15,7 @@ public static class Text
     public static string FolderChange => Get(nameof(FolderChange));
     public static string FolderDefault => Get(nameof(FolderDefault));
     public static string MixCaption => Get(nameof(MixCaption));
-    public static string MixHint => Get(nameof(MixHint));
     public static string SaveMono => Get(nameof(SaveMono));
-    public static string FilesHint => Get(nameof(FilesHint));
     public static string Settings => Get(nameof(Settings));
     public static string SelfTest => Get(nameof(SelfTest));
     public static string SelfTestRun => Get(nameof(SelfTestRun));
