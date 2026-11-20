@@ -27,24 +27,7 @@
     </Style>
     <Style Selector="TextBox.title:focus /template/ Border#border"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
     <Style Selector="TextBox.title:pointerover /template/ Border#border"><Setter Property="Background" Value="Transparent" /></Style>
-    <Style Selector="Button.pill">
-      <Setter Property="Height" Value="40" />
-      <Setter Property="CornerRadius" Value="20" />
-      <Setter Property="Padding" Value="18,0" />
-      <Setter Property="Background" Value="#0AFFFFFF" />
-      <Setter Property="BorderBrush" Value="#1FFFFFFF" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.pill:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1AFFFFFF" /></Style>
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="White" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="Opacity" Value="0.88" /></Style>
+    <!-- Пилюли и «Сменить имя» — глобальные Button.pill / Button.pill.primary (Theme/Controls.axaml) -->
   </Window.Styles>
 
   <Border Classes="frame">
@@ -58,10 +41,10 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <TextBlock Name="StampText" FontFamily="monospace" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
               <TextBox Grid.Column="1" Name="TitleBox" Classes="title" MaxLength="80" AutomationProperties.Name="{x:Static res:Text.TitleCaption}" />
-              <TextBlock Grid.Column="2" Name="ExtensionText" FontFamily="monospace" FontSize="13" Foreground="#6D685E" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <TextBlock Grid.Column="2" Name="ExtensionText" FontFamily="monospace" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
             </Grid>
           </Border>
-          <Button Name="SaveButton" Classes="pill primary" Content="{x:Static res:Text.TitleSave}" IsDefault="True" Click="OnSave" HorizontalAlignment="Right" />
+          <Button Name="SaveButton" Classes="pill primary" Content="{x:Static res:Text.TitleSave}" IsDefault="True" Click="OnSave" HorizontalAlignment="Center" />
         </StackPanel>
       </DockPanel>
     </Border>

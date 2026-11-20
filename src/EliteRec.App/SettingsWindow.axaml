@@ -64,7 +64,7 @@
     <Border Classes="frame-inner">
       <DockPanel>
         <app:TitleBar DockPanel.Dock="Top" />
-        <StackPanel DockPanel.Dock="Bottom" Margin="22,10,22,18" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <StackPanel DockPanel.Dock="Bottom" Margin="22,10,22,18" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
           <Button Classes="pill" Content="{x:Static res:Text.Cancel}" IsEnabled="{Binding IsIdle}" Click="OnCancel" />
           <Button Name="SaveButton" Classes="pill primary" Content="{x:Static res:Text.Save}" IsEnabled="{Binding IsIdle}" Click="OnSave" />
         </StackPanel>

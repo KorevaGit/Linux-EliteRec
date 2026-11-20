@@ -103,7 +103,7 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     /// Текст в окне — только по делу (макет 6: минимум текста): предупреждение, «Сохранено …» после
     /// записи или состояние, пока звука нет (подключение, устройства недоступны). Иначе всё говорит волна.
     /// </summary>
-    public string? Notice => IsWarning || (_saved ?? _recording?.Files) is not null ? RecordingHint : _recording is null ? Status : null;
+    public string? Notice => IsWarning || (!IsRecording && (_saved ?? _recording?.Files) is not null) ? RecordingHint : _recording is null ? Status : null;
     public bool HasNotice => Notice is not null;
     public string MicrophoneLabel => _microphone?.Title ?? "";
     public string OutputLabel => _output?.Title ?? "";

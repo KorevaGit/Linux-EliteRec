@@ -61,6 +61,7 @@
        (дефолтный шаблон SimpleTheme красит ховер прямоугольником на ContentPresenter);
        верхняя грань — призрачная PillEdgeBrush: объём без белой полосы -->
   <Style Selector="Button.pill">
+    <Setter Property="Focusable" Value="False" />
     <Setter Property="Height" Value="40" />
     <Setter Property="CornerRadius" Value="20" />
     <Setter Property="Padding" Value="18,0" />
@@ -100,16 +101,16 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <!-- Акцентная пилюля («Сохранить»): на светлой акцентной кисти — тёмный текст,
-       иначе белый не читается; наведение — чуть светлее акцента (EliteSIP surface) -->
+  <!-- Акцентная пилюля («Сохранить») — в цвет канала микрофона, как выбранная строка формата;
+       на светлом золоте — тёмный текст, иначе не читается; наведение — чуть светлее золота -->
   <Style Selector="Button.pill.primary">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MicrophoneBrush}" />
     <Setter Property="Foreground" Value="#242424" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="Button.pill.primary:pointerover /template/ Border#Surface">
-    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MicrophoneHoverBrush}" />
   </Style>
   <Style Selector="Button.pill.primary:pressed /template/ Border#Surface">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />

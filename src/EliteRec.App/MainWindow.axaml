@@ -51,6 +51,7 @@
     <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
          у «Стоп» — яркая красная со свечением: пишем или нет — видно издалека. -->
     <Style Selector="Button.drop">
+      <Setter Property="Focusable" Value="False" />
       <Setter Property="Height" Value="46" />
       <Setter Property="Padding" Value="18,0" />
       <Setter Property="CornerRadius" Value="23" />
@@ -84,7 +85,10 @@
     <Style Selector="Button.drop:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.75" /></Style>
     <Style Selector="Button.drop:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
     <Style Selector="Button.drop.hot /template/ Border#Surface">
-      <Setter Property="BoxShadow" Value="0 0 24 0 #8CE05A47, 0 3 9 0 #29000000" />
+      <!-- Свечение тенью не годится: Avalonia рисует такую тень резким квадратом; красим кольцом -->
+      <Setter Property="BoxShadow" Value="0 3 9 0 #29000000" />
+      <Setter Property="BorderBrush" Value="#66E05A47" />
+      <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Background">
         <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
           <GradientStop Offset="0" Color="#FF8A74" />
