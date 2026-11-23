@@ -16,6 +16,7 @@ public class UpdaterRunTests
     {
         public Version Installed = new(0, 1, 0);
         public bool InstallSucceeds = true;
+        public Version? AfterInstall = new(0, 1, 1);
         public HashSet<int> Recording = [];
         public List<string> Calls = [];
         public string? MarkerSeenAtInstall;
@@ -26,7 +27,9 @@ public class UpdaterRunTests
         public void Stop(IReadOnlyList<RunningApp> apps) => Calls.Add("stop " + apps[0].User);
         public bool Install(string package, out string output)
         {
-            Calls.Add("install " + Path.GetFileName(package)); MarkerSeenAtInstall = Marker(); output = ""; return InstallSucceeds;
+            Calls.Add("install " + Path.GetFileName(package)); MarkerSeenAtInstall = Marker(); output = "";
+            if (InstallSucceeds && AfterInstall is not null) Installed = AfterInstall;
+            return InstallSucceeds;
         }
         public void Relaunch(IReadOnlyList<RunningApp> apps) => Calls.Add("relaunch " + apps[0].User);
     }
@@ -136,6 +139,20 @@ public class UpdaterRunTests
         {
             Assert.Equal(Outcome.Failed, await run.RunAsync(default));
             Assert.Equal("relaunch manager", machine.Calls[^1]);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public async Task InstallThatLeavesOldVersionIsAFailure()
+    {
+        var (run, machine, _, _, root) = Setup();
+        machine.AfterInstall = null; // apt-get вернул 0, а dpkg по-прежнему знает 0.1.0
+        try
+        {
+            Assert.Equal(Outcome.Failed, await run.RunAsync(default));
+            Assert.Equal("relaunch manager", machine.Calls[^1]);
+            Assert.Single(Directory.GetFiles(Path.Combine(root, "state"))); // пакет не удалён — следующий такт повторит
         }
         finally { Directory.Delete(root, true); }
     }

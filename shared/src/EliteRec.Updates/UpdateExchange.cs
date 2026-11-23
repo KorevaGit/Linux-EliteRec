@@ -73,7 +73,7 @@ public static class UpdateExchange
         }
     }
 
-    /// <summary>Момент последнего ответа обновляльщика; MinValue — статуса нет.</summary></summary>
+    /// <summary>Момент последнего ответа обновляльщика; MinValue — статуса нет.</summary>
     public static DateTime StatusWrittenAt()
     {
         if (!OperatingSystem.IsLinux()) return DateTime.MinValue;
@@ -97,31 +97,30 @@ public static class UpdateExchange
 
     /// <summary>Обновляльщик оставляет ответ такта: строка лога с отметкой времени. Сбои — тихо:
     /// статус не важнее записи, а обновляльщик не должен падать из-за него.</summary>
+    /// <remarks>Новый файл (O_EXCL — по ссылке не пойдёт) и переименование поверх: status всегда
+    /// принадлежит писавшему (root, 0644), и подложенный менеджером файл в каталоге 1777 подменяется,
+    /// а не дописывается.</remarks>
     public static void WriteStatus(string message)
     {
         if (!OperatingSystem.IsLinux()) return;
         if (!IsAvailable) return;
         string path = Path.Combine(UpdateCoordination.RecordingDirectory, StatusName);
+        string part = path + "." + Guid.NewGuid().ToString("N") + ".part";
         string text = DateTime.Now.ToString("d MMM HH:mm", CultureInfo.CurrentCulture) + " — " + message + "\n";
         try
         {
-            using (new FileStream(path, FileMode.Truncate, FileAccess.Write, FileShare.Read)) File.WriteAllText(path, text);
-        }
-        catch (FileNotFoundException)
-        {
-            try
+            using (var file = new FileStream(part, new FileStreamOptions
             {
-                File.WriteAllText(path, text);
-                File.SetUnixFileMode(path, Everyone);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Console.Error.WriteLine("Статус обновлений: " + ex.Message);
-            }
+                Mode = FileMode.CreateNew, Access = FileAccess.Write,
+                UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead,
+            }))
+                file.Write(System.Text.Encoding.UTF8.GetBytes(text));
+            File.Move(part, path, overwrite: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine("Статус обновлений: " + ex.Message);
+            try { File.Delete(part); } catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { }
         }
     }
 }

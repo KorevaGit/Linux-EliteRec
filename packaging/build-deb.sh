@@ -96,7 +96,7 @@ publish src/EliteRec.Updater/EliteRec.Updater.csproj
 mv "$program/EliteRec.App" "$program/EliteRec"
 mv "$program/EliteRec.Updater" "$program/eliterec-updater"
 if [ -n "$provisioning" ]; then
-    install -m 0644 "$provisioning" "$program/provisioning.json"
+    install -m 0600 "$provisioning" "$program/provisioning.json"
 else
     echo "  ВНИМАНИЕ: без --provisioning — пакет не будет обновляться с канала"
 fi
@@ -132,6 +132,8 @@ chmod 0644 "$doc/changelog.gz"
 find "$stage" -type d -exec chmod 0755 {} +
 find "$program" -type f -exec chmod 0644 {} +
 chmod 0755 "$program/EliteRec" "$program/eliterec-updater" "$program/createdump"
+# Пара Basic канала общая с EliteSIP и EliteMic — читает только root (обновляльщик).
+[ ! -f "$program/provisioning.json" ] || chmod 0600 "$program/provisioning.json"
 
 # --- Пакет ------------------------------------------------------------------
 

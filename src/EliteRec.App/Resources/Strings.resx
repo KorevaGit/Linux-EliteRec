@@ -34,8 +34,6 @@
   <data name="Discard" xml:space="preserve"><value>Удалить</value></data>
   <data name="Recovered" xml:space="preserve"><value>Восстановлено:</value></data>
   <data name="FormatLabel" xml:space="preserve"><value>Формат записи</value></data>
-  <data name="MicrophoneFallback" xml:space="preserve"><value>Микрофон отключён, пишем с системного</value></data>
-  <data name="SystemFallback" xml:space="preserve"><value>Выбранный вывод отключён, пишем звук системного</value></data>
   <data name="MicrophoneSilent" xml:space="preserve"><value>Нет микрофона — канал «Вы» пишется тишиной</value></data>
   <data name="SystemSilent" xml:space="preserve"><value>Нет вывода звука — канал «Система» пишется тишиной</value></data>
   <data name="SwitchFailed" xml:space="preserve"><value>Не удалось переключить устройство, повтор через 2 с:</value></data>

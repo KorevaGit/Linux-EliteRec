@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     private int _blink;
     private readonly EliteRec.Updates.UpdateCoordination _updates = new();
     private PosixSignalRegistration[] _terminate = [];
+    private readonly System.Diagnostics.Stopwatch _started = System.Diagnostics.Stopwatch.StartNew();
 
     private void OnTerminate(PosixSignalContext context)
     {
@@ -78,6 +79,8 @@ public partial class MainWindow : Window
             TimerDot.Opacity = Model.IsLive && ++_blink / 16 % 2 == 1 ? .3 : 1;
             if (!Model.Animate && !Model.IsRecording) PaceTimer(); // запись кончилась, окно спрятано
             if (!Model.IsRecording && !_busy) _updates.EndRecording(); // «Стоп», сбой — обновлению больше не мешаем
+            // Пропало устройство — «Системный». Первые 15 с — нет: EliteMic создаёт свой микрофон после входа.
+            if (_started.Elapsed > TimeSpan.FromSeconds(15)) Model.ForgetMissingDevices();
             _ = FollowDevicesAsync(); // поток мог умереть и без события об устройстве
         };
         _meterTimer.Start();

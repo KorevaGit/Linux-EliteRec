@@ -182,9 +182,7 @@ public sealed class MainPanelModel : INotifyPropertyChanged
         : _route is not { } r ? null
         : r.MicrophoneSource is null ? Text.Get("MicrophoneSilent")
         : r.MicrophoneSilent ? Text.Get(r.MicrophoneSource == _silentAlone ? "HeadsetSilentAlone" : "HeadsetSilent")
-        : r.SystemSource is null ? Text.Get("SystemSilent")
-        : r.MicrophoneFallback ? Text.Get("MicrophoneFallback")
-        : r.SystemFallback ? Text.Get("SystemFallback") : null;
+        : r.SystemSource is null ? Text.Get("SystemSilent") : null; // пропавшее — молча «Системный» (ForgetMissingDevices)
     public bool HasDeviceWarning => DeviceWarning is not null;
 
     /// <param name="silentSource">Молчащий микрофон; если маршрут остался на нём — заменить нечем.</param>
@@ -257,6 +255,24 @@ public sealed class MainPanelModel : INotifyPropertyChanged
                 : choice.IsMissing ? string.Format(CultureInfo.CurrentCulture, Text.Get("Missing"), name) : name;
             return new DeviceOption(choice.Id, title, choice.Device?.DisplayName);
         }).ToArray();
+
+    /// <summary>
+    /// Выбранного устройства нет — выбор становится «Системный» и сохраняется: пропавшее (гарнитура, NoiseTorch)
+    /// не висит «— недоступно». Во время записи маршрут и так идёт с системного; выбор сменится после «Стоп».
+    /// </summary>
+    public bool ForgetMissingDevices()
+    {
+        if (!_snapshot.ServerAvailable || !CanChooseDevices) return false;
+        var preferences = _preferences with
+        {
+            MicrophoneId = _snapshot.Resolve(AudioDeviceDirection.Capture, _preferences.MicrophoneId) is null ? null : _preferences.MicrophoneId,
+            OutputId = _snapshot.Resolve(AudioDeviceDirection.Render, _preferences.OutputId) is null ? null : _preferences.OutputId,
+        };
+        if (preferences == _preferences) return false;
+        _preferences = preferences;
+        Save(); Apply(_snapshot); SelectionChanged?.Invoke();
+        return true;
+    }
 
     private void Save()
     {

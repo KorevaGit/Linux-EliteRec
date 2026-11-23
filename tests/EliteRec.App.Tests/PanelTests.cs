@@ -41,6 +41,28 @@ public class PanelTests
     }
 
     [Fact]
+    public void MissingDeviceSwitchesToSystem()
+    {
+        List<DevicePreferences> saved = [];
+        var model = new MainPanelModel(new("nui_mic_remap", "out"), saved.Add);
+        model.Apply(Desk);
+        Assert.True(model.ForgetMissingDevices());
+        Assert.Null(model.Microphone!.Id); // пропал — «Системный»
+        Assert.Equal("out", model.Output!.Id); // есть — выбор не трогаем
+        Assert.Equal(new(null, "out"), Assert.Single(saved));
+        Assert.False(model.ForgetMissingDevices());
+    }
+
+    [Fact]
+    public void NothingIsForgottenWithoutServer()
+    {
+        var model = new MainPanelModel(new("nui_mic_remap", null), _ => throw new InvalidOperationException("must not save"));
+        model.Apply(AudioDeviceSnapshot.Unavailable("нет сервера"));
+        Assert.False(model.ForgetMissingDevices());
+        Assert.Equal("nui_mic_remap", model.Microphone!.Id);
+    }
+
+    [Fact]
     public void DefaultDeviceCanChangeWithoutLosingSystemSelection()
     {
         var model = new MainPanelModel(new(), _ => throw new InvalidOperationException("Refresh must not save"));
@@ -132,12 +154,12 @@ public class PanelTests
     }
 
     [Fact]
-    public void FallbackRouteShowsWarningInsteadOfRecordingNotice()
+    public void FallbackRouteRecordsSilentlyOtherProblemsWarn()
     {
         var model = new MainPanelModel(new(), _ => { });
         model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, new(0, 0, 0, 0, 0, 0)));
         model.SetRoute(new("builtin-mic", "speakers.monitor", MicrophoneFallback: true));
-        Assert.Equal("Микрофон отключён, пишем с системного", model.RecordingHint);
+        Assert.Contains("предупредите клиента", model.RecordingHint); // пропавшее — молча «Системный»
         model.SetRoute(new("jabra-mic", "speakers.monitor"));
         Assert.Contains("предупредите клиента", model.RecordingHint);
         model.SetRoute(new("jabra-mic", null));
@@ -346,7 +368,7 @@ public class PanelTests
         Assert.Equal(Tray.Look.Attention, Tray.LookFor(model));
         model.UpdateRecording(new(RecordingState.Recording, 48000, 0, 0, stats));
         model.SetRoute(new RecordingRoute("builtin", "monitor", MicrophoneFallback: true));
-        Assert.Equal(Tray.Look.Attention, Tray.LookFor(model)); // гарнитура пропала — пишем, но с предупреждением
+        Assert.Equal(Tray.Look.Recording, Tray.LookFor(model)); // гарнитура пропала — пишем с системного без предупреждения
     }
 
     [Fact]

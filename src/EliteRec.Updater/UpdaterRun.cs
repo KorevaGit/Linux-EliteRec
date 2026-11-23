@@ -37,7 +37,7 @@ internal sealed record Provisioning(Uri BaseUrl, string User, string Password, s
 internal enum Outcome { UpToDate, Deferred, Installed, Failed }
 
 /// <summary>
-/// Один такт обновляльщика (служба eliterec-updater, по таймеру раз в 10 минут). Порядок — docs/R6-PACKAGING.md:
+/// Один такт обновляльщика (служба eliterec-updater, по таймеру раз в 4 часа и по отметке update-requested). Порядок — docs/R6-PACKAGING.md:
 /// манифест и его подпись → пакет и его отпечаток → отметка «ставлю» и проверка записи → закрыть EliteRec →
 /// установить → поднять EliteRec обратно (и после неудачной установки — прежний).
 /// </summary>
@@ -76,6 +76,9 @@ internal sealed class UpdaterRun(Provisioning provisioning, IMachine machine, Ht
             var apps = machine.RunningApps();
             if (apps.Count > 0) { log($"закрываю EliteRec: {string.Join(", ", apps.Select(a => a.User))}"); machine.Stop(apps); }
             bool installedOk = machine.Install(package, out string output);
+            // Код 0 от apt-get — ещё не установка: верим только версии, которую теперь знает dpkg.
+            var after = installedOk ? machine.InstalledVersion() : null;
+            if (installedOk && after != manifest.Version) { installedOk = false; output += $"\ndpkg знает версию {after?.ToString(3) ?? "?"}, а не {manifest.Version.ToString(3)}"; }
             log((installedOk ? "поставлено " : "установка не удалась ") + manifest.Version.ToString(3) + "\n" + output.Trim());
             if (apps.Count > 0) machine.Relaunch(apps); // и после неудачи: прежняя версия на месте
             if (installedOk) Prune(package);

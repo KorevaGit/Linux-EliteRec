@@ -7,6 +7,7 @@ case "$1" in
     remove)
         if [ -d /run/systemd/system ]; then
             systemctl disable --now eliterec-updater.timer || true
+            systemctl disable --now eliterec-updater.path || true
             systemctl stop eliterec-updater.service || true
         fi
         ;;
