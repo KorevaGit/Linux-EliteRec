@@ -392,7 +392,7 @@ public class PanelTests
     }
 
     [Fact]
-    public void SavedNoticeShowsRenamedFileUntilNextRecording()
+    public void SavedNoticeShowsRenamedFileForTenSeconds()
     {
         var model = new MainPanelModel(new(), _ => { });
         model.Apply(Desk);
@@ -400,6 +400,13 @@ public class PanelTests
         model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats, Files: new("/r/2026-10-26_14-30.mp3")));
         model.SetSaved(new("/r/2026-10-26_14-30_Иванов.mp3"));
         Assert.Contains("2026-10-26_14-30_Иванов.mp3", model.Notice);
+        model.ExpireSaved(DateTime.UtcNow.AddSeconds(9));
+        Assert.Contains("Иванов", model.Notice);
+        model.ExpireSaved(DateTime.UtcNow.AddSeconds(11));
+        Assert.Null(model.Notice); // 10 с — и хватит
+        model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, stats));
+        model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats, Files: new("/r/2026-10-26_15-00.mp3")));
+        Assert.Contains("15-00", model.Notice); // следующая запись — снова видно
         model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, stats));
         model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats));
         Assert.Null(model.Notice);

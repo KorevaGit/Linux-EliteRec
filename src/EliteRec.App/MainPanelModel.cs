@@ -53,7 +53,7 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     {
         RecordingState.Recording => Text.Get("RecordingNotice"),
         RecordingState.Paused => Text.Get("PausedNotice"),
-        RecordingState.Preview when (_saved ?? _recording?.Files) is { } files => Text.Get("Saved") + " " + Path.GetFileName(files.StereoPath),
+        RecordingState.Preview when SavedFiles is { } files => Text.Get("Saved") + " " + Path.GetFileName(files.StereoPath),
         RecordingState.Preview => Text.Get("LivePreview"),
         _ => Text.Get("AwaitingAudio"),
     });
@@ -104,14 +104,15 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     /// Текст в окне — только по делу (макет 6: минимум текста): предупреждение, «Сохранено …» после
     /// записи или состояние, пока звука нет (подключение, устройства недоступны). Иначе всё говорит волна.
     /// </summary>
-    public string? Notice => IsWarning || (!IsRecording && (_saved ?? _recording?.Files) is not null) ? RecordingHint : _recording is null ? Status : null;
+    public string? Notice => IsWarning || (!IsRecording && SavedFiles is not null) ? RecordingHint : _recording is null ? Status : null;
     public bool HasNotice => Notice is not null;
     public string MicrophoneLabel => _microphone?.Title ?? "";
     public string OutputLabel => _output?.Title ?? "";
 
     public void UpdateRecording(RecordingSnapshot? recording, bool busy = false)
     {
-        if (recording?.State == RecordingState.Recording) _saved = null; // новая запись — прежнее «Сохранено» неактуально
+        if (recording?.State == RecordingState.Recording) { _saved = null; _savedAt = null; _savedExpired = false; } // новая запись — прежнее «Сохранено» неактуально
+        else if (recording?.Files is not null && _savedAt is null && !_savedExpired) _savedAt = DateTime.UtcNow;
         _recording = recording; _busy = busy;
         if (recording is not null && Animate)
             Wave.Add(_clock.Elapsed.TotalSeconds, recording.MicrophonePeak, recording.SystemPeak, recording.State == RecordingState.Paused);
@@ -154,11 +155,24 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     /// <summary>Файлы сохранённой записи после переименования — для «Сохранено: …».</summary>
     public void SetSaved(RecordingFiles files)
     {
-        _saved = files;
+        _saved = files; _savedAt ??= DateTime.UtcNow;
         foreach (string property in new[] { nameof(RecordingHint), nameof(Notice), nameof(HasNotice) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
     private RecordingFiles? _saved;
+    private DateTime? _savedAt;
+    private bool _savedExpired;
+    private static readonly TimeSpan SavedShown = TimeSpan.FromSeconds(10);
+    private RecordingFiles? SavedFiles => _savedExpired ? null : _saved ?? _recording?.Files;
+
+    /// <summary>«Сохранено: …» висит <see cref="SavedShown"/> с момента сохранения, дальше окно снова молчит.</summary>
+    public void ExpireSaved(DateTime now)
+    {
+        if (_savedExpired || _savedAt is not { } at || now - at < SavedShown) return;
+        _savedExpired = true;
+        foreach (string property in new[] { nameof(RecordingHint), nameof(Notice), nameof(HasNotice) })
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
 
     public RecordingFormat Format
     {

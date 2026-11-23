@@ -79,6 +79,7 @@ public partial class MainWindow : Window
             TimerDot.Opacity = Model.IsLive && ++_blink / 16 % 2 == 1 ? .3 : 1;
             if (!Model.Animate && !Model.IsRecording) PaceTimer(); // запись кончилась, окно спрятано
             if (!Model.IsRecording && !_busy) _updates.EndRecording(); // «Стоп», сбой — обновлению больше не мешаем
+            Model.ExpireSaved(DateTime.UtcNow);
             // Пропало устройство — «Системный». Первые 15 с — нет: EliteMic создаёт свой микрофон после входа.
             if (_started.Elapsed > TimeSpan.FromSeconds(15)) Model.ForgetMissingDevices();
             _ = FollowDevicesAsync(); // поток мог умереть и без события об устройстве
@@ -295,7 +296,7 @@ public partial class MainWindow : Window
         var current = session.Snapshot;
         var preferred = RecordingRoute.For(_devices, Model.Preferences.MicrophoneId, Model.Preferences.OutputId);
         if (_silentMicrophone is null && current.MicrophoneSource is { } source && source == preferred.MicrophoneSource
-            && current.MicrophoneSilenceSeconds > SilenceLimit)
+            && RecordingRoute.ZerosMeanSwitchedOff(source) && current.MicrophoneSilenceSeconds > SilenceLimit)
         {
             _silentMicrophone = source;
             _silentProbeDelay = ProbeStart;
