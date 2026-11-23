@@ -164,4 +164,27 @@
   <Style Selector="CheckBox.switch:disabled">
     <Setter Property="Opacity" Value="0.45" />
   </Style>
+  <!-- Пункт меню трея (TrayMenuWindow): прозрачный, наведение — плашка ControlHoverBrush со скруглением. -->
+  <Style Selector="Button.tray-menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Surface" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tray-menu /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="Button.tray-menu:pointerover /template/ Border#Surface, Button.tray-menu:focus-visible /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+  </Style>
+  <Style Selector="Button.tray-menu:pressed /template/ Border#Surface"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" /></Style>
+  <Style Selector="Button.tray-menu:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
 </Styles>

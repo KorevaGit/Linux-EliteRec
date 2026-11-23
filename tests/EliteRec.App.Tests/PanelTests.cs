@@ -429,4 +429,28 @@ public class PanelTests
             model.UpdateRecording(new(state, 480000, client ? .003f : speech(1.1), client ? speech(.7) : .004f, new(0, 0, 0, 0, 0, 0)));
         }
     }
+
+    [AvaloniaFact]
+    public void TrayMenuFollowsRecordingState()
+    {
+        var model = new MainPanelModel(new(), _ => { });
+        List<string> calls = [];
+        var menu = new TrayMenuWindow(model, () => calls.Add("start"), () => calls.Add("pause"), () => calls.Add("stop"),
+            () => calls.Add("show"), () => calls.Add("folder"), () => calls.Add("quit"));
+        string[] Visible() { menu.UpdateLayout(); return [.. menu.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)
+            .Select(b => string.Join(" ", b.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)))]; }
+        menu.Show();
+        Assert.Equal(["Начать запись", "Открыть окно", "Открыть папку записей", "Выход"], Visible());
+        var stats = new SynchronizerStatistics(0, 0, 0, 0, 0, 0);
+        model.UpdateRecording(new(RecordingState.Recording, 48000, 0, 0, stats));
+        menu.Refresh();
+        Assert.Equal(["Пауза", "Остановить и сохранить", "Открыть окно", "Открыть папку записей", "Выход"], Visible());
+        model.UpdateRecording(new(RecordingState.Paused, 48000, 0, 0, stats));
+        menu.Refresh();
+        Assert.Equal("Продолжить", Visible()[0]);
+        menu.GetVisualDescendants().OfType<Button>().First(b => b.IsVisible).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(["pause"], calls);
+        Assert.False(menu.IsVisible); // пункт закрывает меню
+        menu.ClosePermanently();
+    }
 }
