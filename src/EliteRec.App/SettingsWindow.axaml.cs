@@ -2,6 +2,8 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using EliteRec.App.Resources;
+using EliteRec.Updates;
 
 namespace EliteRec.App;
 
@@ -28,6 +30,28 @@ public partial class SettingsWindow : Window
         if (_runTest is not null) await _runTest(Model);
     }
 
+    /// <summary>
+    /// «Проверить обновления»: отметка будит обновляльщика (eliterec-updater.path), дальше ждём его
+    /// ответ в файле статуса — скачивание пакета может занять минуты. Пока ждём, кнопка закрыта.
+    /// </summary>
+    private async void OnCheckUpdates(object? sender, RoutedEventArgs e)
+    {
+        if (!Model.CanCheckUpdates) return;
+        Model.BeginUpdateCheck();
+        if (!UpdateExchange.RequestCheck()) { Model.FinishUpdateCheck(Text.Get("UpdateUnavailable")); return; }
+        DateTime started = DateTime.UtcNow;
+        var deadline = started.AddMinutes(5);
+        while (DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            // Запас 2 с: ответ мог быть записан за мгновение до нажатия — это не ответ на нас.
+            if (UpdateExchange.StatusWrittenAt() < started - TimeSpan.FromSeconds(2)) continue;
+            Model.FinishUpdateCheck(UpdateExchange.ReadStatus() ?? Text.Get("UpdateNoAnswer"));
+            return;
+        }
+        Model.FinishUpdateCheck(Text.Get("UpdateNoAnswer"));
+    }
+
     private void OnListen(object? sender, RoutedEventArgs e)
     {
         if (Model.TestFile is not { } file) return;
@@ -51,12 +75,18 @@ public partial class SettingsWindow : Window
 
     private async void OnChooseFolder(object? sender, RoutedEventArgs e)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        try
         {
-            Title = EliteRec.App.Resources.Text.Get("FolderCaption"), AllowMultiple = false,
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Model.FolderLabel),
-        });
-        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) Model.Folder = path;
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = Text.Get("FolderCaption"), AllowMultiple = false,
+                SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Model.FolderLabel),
+            });
+            if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path) Model.Folder = path;
+        }
+        // Папку могли удалить, пока открыты настройки: без обработки async void роняет процесс.
+        catch (Exception ex) when (ex is DirectoryNotFoundException or UnauthorizedAccessException or IOException)
+        { Console.Error.WriteLine("Выбор папки: " + ex.Message); }
     }
 
     private void OnDefaultFolder(object? sender, RoutedEventArgs e) => Model.Folder = null;

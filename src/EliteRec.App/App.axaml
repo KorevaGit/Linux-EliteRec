@@ -3,99 +3,29 @@
              x:Class="EliteRec.App.App" RequestedThemeVariant="Dark">
   <Application.Resources>
     <ResourceDictionary>
-      <SolidColorBrush x:Key="PrimaryButtonBrush" Color="#D6B35C" />
-      <ResourceDictionary.ThemeDictionaries>
-        <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="RecWindowBackgroundBrush" Color="#101010" />
-          <SolidColorBrush x:Key="RecControlBackgroundBrush" Color="#292929" />
-          <SolidColorBrush x:Key="RecFrameEdgeBrush" Color="#050505" />
-          <SolidColorBrush x:Key="RecFrameBackgroundBrush" Color="#0C0D10" />
-          <SolidColorBrush x:Key="RecFrameDividerBrush" Color="#373737" />
-          <SolidColorBrush x:Key="RecTextBrush" Color="#ECE8DF" />
-          <SolidColorBrush x:Key="RecControlTextBrush" Color="#F4F4F4" />
-          <SolidColorBrush x:Key="RecMutedTextBrush" Color="#A9A397" />
-          <SolidColorBrush x:Key="RecCaptionTextBrush" Color="#8C877C" />
-          <SolidColorBrush x:Key="RecDetailTextBrush" Color="#6D685E" />
-          <SolidColorBrush x:Key="RecSecondaryTextBrush" Color="#CFC9BD" />
-          <SolidColorBrush x:Key="RecTitleTextBrush" Color="#D4D4D6" />
-          <SolidColorBrush x:Key="RecTitleIconBrush" Color="#E2E2E3" />
-          <SolidColorBrush x:Key="RecHoverTextBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="RecCardBrush" Color="#0AFFFFFF" />
-          <SolidColorBrush x:Key="RecSubtleSurfaceBrush" Color="#0DFFFFFF" />
-          <SolidColorBrush x:Key="RecPillSurfaceBrush" Color="#0FFFFFFF" />
-          <SolidColorBrush x:Key="RecHoverSurfaceBrush" Color="#1AFFFFFF" />
-          <SolidColorBrush x:Key="RecTrackSurfaceBrush" Color="#14FFFFFF" />
-          <SolidColorBrush x:Key="RecCardEdgeBrush" Color="#17FFFFFF" />
-          <SolidColorBrush x:Key="RecControlEdgeBrush" Color="#1FFFFFFF" />
-          <SolidColorBrush x:Key="RecHoverEdgeBrush" Color="#33FFFFFF" />
-          <SolidColorBrush x:Key="RecGoldBrush" Color="#D6B35C" />
-          <SolidColorBrush x:Key="RecBlueBrush" Color="#7FB0E8" />
-          <SolidColorBrush x:Key="RecMicTextBrush" Color="#E6D3A3" />
-          <SolidColorBrush x:Key="RecSystemTextBrush" Color="#C4DAF4" />
-          <SolidColorBrush x:Key="RecSuccessTextBrush" Color="#8FD19E" />
-          <SolidColorBrush x:Key="RecWarningTextBrush" Color="#F0D48A" />
-          <SolidColorBrush x:Key="RecWarningBackgroundBrush" Color="#CC2E2717" />
-          <SolidColorBrush x:Key="RecWarningEdgeBrush" Color="#6B5626" />
-          <SolidColorBrush x:Key="RecFocusEdgeBrush" Color="#99D6B35C" />
-          <SolidColorBrush x:Key="RecSelectionBrush" Color="#1FD6B35C" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="RecWindowBackgroundBrush" Color="#F5F3EE" />
-          <SolidColorBrush x:Key="RecControlBackgroundBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="RecFrameEdgeBrush" Color="#BAB3A5" />
-          <SolidColorBrush x:Key="RecFrameBackgroundBrush" Color="#F8F6F1" />
-          <SolidColorBrush x:Key="RecFrameDividerBrush" Color="#D7D1C4" />
-          <SolidColorBrush x:Key="RecTextBrush" Color="#27241F" />
-          <SolidColorBrush x:Key="RecControlTextBrush" Color="#27241F" />
-          <SolidColorBrush x:Key="RecMutedTextBrush" Color="#5F584D" />
-          <SolidColorBrush x:Key="RecCaptionTextBrush" Color="#665E50" />
-          <SolidColorBrush x:Key="RecDetailTextBrush" Color="#665E50" />
-          <SolidColorBrush x:Key="RecSecondaryTextBrush" Color="#514B40" />
-          <SolidColorBrush x:Key="RecTitleTextBrush" Color="#38342D" />
-          <SolidColorBrush x:Key="RecTitleIconBrush" Color="#38342D" />
-          <SolidColorBrush x:Key="RecHoverTextBrush" Color="#171410" />
-          <SolidColorBrush x:Key="RecCardBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="RecSubtleSurfaceBrush" Color="#F0EDE6" />
-          <SolidColorBrush x:Key="RecPillSurfaceBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="RecHoverSurfaceBrush" Color="#EAE5DA" />
-          <SolidColorBrush x:Key="RecTrackSurfaceBrush" Color="#D9D3C8" />
-          <SolidColorBrush x:Key="RecCardEdgeBrush" Color="#DDD6C9" />
-          <SolidColorBrush x:Key="RecControlEdgeBrush" Color="#CFC7B8" />
-          <SolidColorBrush x:Key="RecHoverEdgeBrush" Color="#B9AE9B" />
-          <SolidColorBrush x:Key="RecGoldBrush" Color="#846014" />
-          <SolidColorBrush x:Key="RecBlueBrush" Color="#245E9D" />
-          <SolidColorBrush x:Key="RecMicTextBrush" Color="#72500D" />
-          <SolidColorBrush x:Key="RecSystemTextBrush" Color="#245487" />
-          <SolidColorBrush x:Key="RecSuccessTextBrush" Color="#286539" />
-          <SolidColorBrush x:Key="RecWarningTextBrush" Color="#75500A" />
-          <SolidColorBrush x:Key="RecWarningBackgroundBrush" Color="#FFF0CC" />
-          <SolidColorBrush x:Key="RecWarningEdgeBrush" Color="#C9A963" />
-          <SolidColorBrush x:Key="RecFocusEdgeBrush" Color="#A47A21" />
-          <SolidColorBrush x:Key="RecSelectionBrush" Color="#F3E4BE" />
-        </ResourceDictionary>
-      </ResourceDictionary.ThemeDictionaries>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://EliteRec.App/Icons.axaml" />
+        <!-- Палитра и кнопки — EliteSIP (графит); каналы «Вы»/«Система» — свои (MicrophoneBrush/SystemBrush) -->
+        <ResourceInclude Source="avares://EliteRec.App/Theme/Palette.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <SimpleTheme />
-    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource RecWindowBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource RecControlTextBrush}" /><Setter Property="FontSize" Value="13" /></Style>
-    <Style Selector="ComboBox"><Setter Property="Background" Value="{DynamicResource RecControlBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource RecControlTextBrush}" /><Setter Property="CornerRadius" Value="6" /></Style>
-    <Style Selector="Button"><Setter Property="CornerRadius" Value="6" /></Style>
-    <!-- Рамка окон EliteRec (окна без системных рамок, см. TitleBar) -->
+    <StyleInclude Source="avares://EliteRec.App/Theme/Controls.axaml" />
+    <StyleInclude Source="avares://EliteRec.App/Theme/Scrollbars.axaml" />
+    <StyleInclude Source="avares://EliteRec.App/Theme/Popups.axaml" />
+    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Button, ToggleButton, TextBox"><Setter Property="CornerRadius" Value="8" /></Style>
+    <!-- Рамка окон EliteRec (окна без системных рамок, см. TitleBar); цвет — как у окна EliteSIP -->
+    <!-- Окно без декораций — как в EliteSIP: квадратные углы, грань 1px ControlBorderBrush -->
     <Style Selector="Border.frame">
-      <Setter Property="CornerRadius" Value="7,7,0,0" />
-      <Setter Property="BorderBrush" Value="{DynamicResource RecFrameEdgeBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Background" Value="{DynamicResource RecFrameBackgroundBrush}" />
+      <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.frame-inner">
-      <Setter Property="CornerRadius" Value="6,6,0,0" />
-      <Setter Property="BorderBrush" Value="{DynamicResource RecFrameDividerBrush}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="BorderThickness" Value="0" />
     </Style>
   </Application.Styles>
 </Application>

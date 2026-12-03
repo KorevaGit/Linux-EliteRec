@@ -1,38 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="EliteRec.App.TitleBar" Height="32" Background="Transparent">
-  <!-- Заголовок как системный (xfwm, тема рабочего стола EliteLinux): название по центру, «свернуть», «развернуть»,
-       синий круг «закрыть», размеры сняты со снимка экрана. Отличается только фоном — цвет окна, как в EliteSIP. -->
+  <!-- Заголовок и кнопки окна — как в EliteSIP (Theme/DrawnCaption.cs + Graphite.axaml):
+       монохромные значки 12×12 (линия, квадрат, крестик), прозрачные кнопки 38×32,
+       наведение — поле, у «закрыть» — красная плашка с белым крестиком. -->
   <UserControl.Styles>
     <Style Selector="Button.caption">
-      <Setter Property="Width" Value="28" />
-      <Setter Property="Height" Value="28" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.caption:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource RecHoverSurfaceBrush}" /></Style>
-    <Style Selector="Button.close:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
-    <Style Selector="Button.close:pointerover Ellipse"><Setter Property="Fill" Value="#3AAEEA" /></Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#B83333" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
   </UserControl.Styles>
   <Grid ColumnDefinitions="*,Auto">
-    <TextBlock Name="TitleText" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource RecTitleTextBrush}" />
-    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" Margin="0,0,3,0">
+    <TextBlock Name="TitleText" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+    <StackPanel Grid.Column="1" Orientation="Horizontal">
       <Button Name="MinimizeButton" Classes="caption" Click="OnMinimize" AutomationProperties.Name="Свернуть">
-        <Rectangle Width="8" Height="1" Fill="{DynamicResource RecTitleIconBrush}" Margin="0,7,0,0" />
+        <Path Data="M1,6 L11,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="12" Height="12" />
       </Button>
       <Button Name="MaximizeButton" Classes="caption" Click="OnMaximize" AutomationProperties.Name="Развернуть">
-        <Rectangle Width="8" Height="8" Stroke="{DynamicResource RecTitleIconBrush}" StrokeThickness="1" />
+        <Path Data="M1,1 L11,1 L11,11 L1,11 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="12" Height="12" />
       </Button>
       <Button Classes="caption close" Click="OnClose" AutomationProperties.Name="Закрыть">
-        <Panel Width="18" Height="18">
-          <Ellipse Fill="#1F9EDE" />
-          <Path Data="M5.5,5.5 L12.5,12.5 M12.5,5.5 L5.5,12.5" Stroke="#FCFEFF" StrokeThickness="1.6" StrokeLineCap="Round" />
-        </Panel>
+        <Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="12" Height="12" />
       </Button>
     </StackPanel>
   </Grid>

@@ -1,0 +1,13 @@
+# Согласие на проверку будит обновляльщика сразу, не дожидаясь такта: файл пишет приложение
+# (запуск, кнопка «Проверить обновления»), как update-requested у EliteSIP. Что в нём, служба
+# проверяет сама и ничему не верит: ставит только подписанный выпуск.
+
+[Unit]
+Description=EliteRec — согласие на проверку обновлений
+
+[Path]
+PathChanged=/var/lib/eliterec/updates/update-requested
+Unit=eliterec-updater.service
+
+[Install]
+WantedBy=paths.target

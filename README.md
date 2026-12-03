@@ -48,6 +48,6 @@ sudo apt install ./artifacts/EliteRec-0.1.0.deb
 ```
 
 Дальше программа обновляется сама с канала `update.elitesip.vip` (служба
-`eliterec-updater`, раз в 10 минут, никогда во время записи). Выпуск —
+`eliterec-updater`, раз в 4 часа и при запуске программы, никогда во время записи). Выпуск —
 `packaging/release.sh`, выкладка — `packaging/publish.sh`. Подробности —
 [docs/R6-PACKAGING.md](docs/R6-PACKAGING.md).

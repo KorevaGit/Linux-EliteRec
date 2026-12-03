@@ -1,13 +1,30 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 
 namespace EliteRec.App;
 
-/// <summary>Значок из Icons.axaml по имени (<see cref="Kind"/>), растянутый под Width/Height; цвет — Foreground.</summary>
-public sealed class Icon : ContentControl
+/// <summary>
+/// Значок из комплекта (<see cref="IconLibrary"/>) цветом <see cref="Foreground"/>.
+/// Имя — <see cref="Kind"/>; размер и выравнивание — обычные Width/Height разметки,
+/// как и было; сам значок рисуется без дерева элементов, как в EliteSIP (Theme/Icon.cs).
+/// </summary>
+public sealed class Icon : Control
 {
-    public static readonly StyledProperty<string?> KindProperty = AvaloniaProperty.Register<Icon, string?>(nameof(Kind));
+    public static readonly StyledProperty<string?> KindProperty =
+        AvaloniaProperty.Register<Icon, string?>(nameof(Kind));
+
+    public static readonly StyledProperty<IBrush?> ForegroundProperty =
+        TextElement.ForegroundProperty.AddOwner<Icon>();
+
+    static Icon()
+    {
+        AffectsRender<Icon>(KindProperty, ForegroundProperty);
+        IsHitTestVisibleProperty.OverrideDefaultValue<Icon>(false);
+        FocusableProperty.OverrideDefaultValue<Icon>(false);
+    }
 
     public string? Kind
     {
@@ -15,24 +32,37 @@ public sealed class Icon : ContentControl
         set => SetValue(KindProperty, value);
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    public IBrush? Foreground
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == KindProperty) Load();
+        get => GetValue(ForegroundProperty);
+        set => SetValue(ForegroundProperty, value);
     }
 
-    // В шаблонах Kind задаётся раньше, чем значок попадает в дерево, — тогда ресурс находится только здесь.
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    public override void Render(DrawingContext context)
     {
-        base.OnAttachedToLogicalTree(e);
-        if (Content is null) Load();
-    }
+        if (IconLibrary.Find(Kind) is not { } shape || Foreground is not { } brush)
+        {
+            return;
+        }
 
-    private void Load()
-    {
-        object? shape = null;
-        bool found = Kind is { } kind && (this.TryFindResource(kind, out shape)
-            || Application.Current?.TryGetResource(kind, ActualThemeVariant, out shape) == true);
-        Content = found && shape is Control control ? new Viewbox { Child = control } : null;
+        double side = Math.Min(Bounds.Width, Bounds.Height);
+        if (side <= 0)
+        {
+            return;
+        }
+
+        var scale = side / IconLibrary.CanvasSize;
+        var offset = new Point((Bounds.Width - side) / 2, (Bounds.Height - side) / 2);
+
+        using var placed = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(offset.X, offset.Y));
+        foreach (var stroke in shape.Strokes)
+        {
+            using var transformed = context.PushTransform(stroke.Transform);
+            var pen = stroke.IsStroked
+                ? new Pen(brush, stroke.Thickness, lineCap: stroke.Cap, lineJoin: stroke.Join)
+                : null;
+
+            context.DrawGeometry(stroke.IsFilled ? brush : null, pen, stroke.Geometry);
+        }
     }
 }

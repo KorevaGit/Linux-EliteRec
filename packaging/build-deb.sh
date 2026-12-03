@@ -96,7 +96,7 @@ publish src/EliteRec.Updater/EliteRec.Updater.csproj
 mv "$program/EliteRec.App" "$program/EliteRec"
 mv "$program/EliteRec.Updater" "$program/eliterec-updater"
 if [ -n "$provisioning" ]; then
-    install -m 0644 "$provisioning" "$program/provisioning.json"
+    install -m 0600 "$provisioning" "$program/provisioning.json"
 else
     echo "  ВНИМАНИЕ: без --provisioning — пакет не будет обновляться с канала"
 fi
@@ -109,7 +109,7 @@ install -D -m 0644 "$root/packaging/autostart/eliterec.desktop" "$stage/etc/xdg/
 # Команда в терминале: eliterec (как у любой программы из меню — набрать и запустить).
 mkdir -p "$stage/usr/bin"
 ln -s /opt/eliterec/EliteRec "$stage/usr/bin/eliterec"
-for unit in eliterec-updater.service eliterec-updater.timer; do
+for unit in eliterec-updater.service eliterec-updater.timer eliterec-updater.path; do
     install -D -m 0644 "$root/packaging/systemd/$unit" "$stage/usr/lib/systemd/system/$unit"
 done
 for size in 16 32 48 64 128 256 512; do
@@ -132,6 +132,8 @@ chmod 0644 "$doc/changelog.gz"
 find "$stage" -type d -exec chmod 0755 {} +
 find "$program" -type f -exec chmod 0644 {} +
 chmod 0755 "$program/EliteRec" "$program/eliterec-updater" "$program/createdump"
+# Пара Basic канала общая с EliteSIP и EliteMic — читает только root (обновляльщик).
+[ ! -f "$program/provisioning.json" ] || chmod 0600 "$program/provisioning.json"
 
 # --- Пакет ------------------------------------------------------------------
 

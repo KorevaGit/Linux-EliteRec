@@ -12,6 +12,14 @@ public class RouteTests
          .. headset ? [new AudioDevice("jabra-out", "Jabra", AudioDeviceDirection.Render, CaptureSourceId: "jabra-out.monitor")] : Array.Empty<AudioDevice>()],
         defaultInput, defaultOutput);
 
+    [Theory]
+    [InlineData("alsa_input.usb-JBL_JBL_Quantum350_Wireless-00.mono-fallback", true)]
+    [InlineData("bluez_input.00_11_22_33_44_55.0", true)]
+    [InlineData("elitemic_mic", false)] // шумодав: шлёт ровно нули, пока менеджер молчит
+    [InlineData("nui_mic_remap", false)]
+    public void OnlyHardwareMicrophoneCountsAsSwitchedOffByZeros(string source, bool hardware) =>
+        Assert.Equal(hardware, RecordingRoute.ZerosMeanSwitchedOff(source));
+
     [Fact]
     public void ChosenDeviceIsNeverReplacedByDefaultWhilePresent()
     {

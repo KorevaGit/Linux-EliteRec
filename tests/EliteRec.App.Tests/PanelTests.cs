@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using EliteRec.App;
 using EliteRec.Core.Audio;
@@ -23,6 +25,28 @@ public static class HeadlessSetup
 
 public class PanelTests
 {
+
+    [AvaloniaFact]
+    public void OpenSettingsWindowUsesTheSelectedPalette()
+    {
+        var window = new SettingsWindow { RequestedThemeVariant = ThemeVariant.Dark };
+        window.Show();
+        try
+        {
+            var frame = Assert.Single(window.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("frame"));
+            Assert.Equal(Color.Parse("#191919"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+
+            window.RequestedThemeVariant = ThemeVariant.Light;
+
+            Assert.Equal(Color.Parse("#F8F6F1"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+
     private static readonly AudioDeviceSnapshot Desk = new(
         [new("mic", "USB Headset", AudioDeviceDirection.Capture)],
         [new("out", "USB Headset", AudioDeviceDirection.Render, CaptureSourceId: "monitor")], "mic", "out");
@@ -38,6 +62,28 @@ public class PanelTests
         Assert.Empty(saved);
         model.Microphone = model.Microphones.Single(d => d.Id == "mic");
         Assert.Equal(new("mic", null), Assert.Single(saved));
+    }
+
+    [Fact]
+    public void MissingDeviceSwitchesToSystem()
+    {
+        List<DevicePreferences> saved = [];
+        var model = new MainPanelModel(new("nui_mic_remap", "out"), saved.Add);
+        model.Apply(Desk);
+        Assert.True(model.ForgetMissingDevices());
+        Assert.Null(model.Microphone!.Id); // пропал — «Системный»
+        Assert.Equal("out", model.Output!.Id); // есть — выбор не трогаем
+        Assert.Equal(new(null, "out"), Assert.Single(saved));
+        Assert.False(model.ForgetMissingDevices());
+    }
+
+    [Fact]
+    public void NothingIsForgottenWithoutServer()
+    {
+        var model = new MainPanelModel(new("nui_mic_remap", null), _ => throw new InvalidOperationException("must not save"));
+        model.Apply(AudioDeviceSnapshot.Unavailable("нет сервера"));
+        Assert.False(model.ForgetMissingDevices());
+        Assert.Equal("nui_mic_remap", model.Microphone!.Id);
     }
 
     [Fact]
@@ -132,12 +178,12 @@ public class PanelTests
     }
 
     [Fact]
-    public void FallbackRouteShowsWarningInsteadOfRecordingNotice()
+    public void FallbackRouteRecordsSilentlyOtherProblemsWarn()
     {
         var model = new MainPanelModel(new(), _ => { });
         model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, new(0, 0, 0, 0, 0, 0)));
         model.SetRoute(new("builtin-mic", "speakers.monitor", MicrophoneFallback: true));
-        Assert.Equal("Микрофон отключён, пишем с системного", model.RecordingHint);
+        Assert.Contains("предупредите клиента", model.RecordingHint); // пропавшее — молча «Системный»
         model.SetRoute(new("jabra-mic", "speakers.monitor"));
         Assert.Contains("предупредите клиента", model.RecordingHint);
         model.SetRoute(new("jabra-mic", null));
@@ -276,9 +322,10 @@ public class PanelTests
                 double left = name.TranslatePoint(new(0, 0), window)!.Value.X;
                 Assert.True(left + name.Bounds.Width <= timerLeft || left >= timerRight, $"{name.Text}: {left}..{left + name.Bounds.Width}, таймер {timerLeft}..{timerRight}");
             }
-            var chevrons = window.GetVisualDescendants().OfType<Icon>().Where(i => i.Kind == "chevron.down").ToArray();
-            Assert.Equal(2, chevrons.Length);
-            double chevronRight = chevrons.Select(c => c.TranslatePoint(new(c.Bounds.Width, 0), window)!.Value.X).Min();
+            // Шеврон теперь в шаблоне ComboBox (EliteSIP, Popups.axaml) — считаем кнопки-шевроны
+            var toggles = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(t => t.Name == "toggle").ToArray();
+            Assert.Equal(2, toggles.Length);
+            double chevronRight = toggles.Select(c => c.TranslatePoint(new(c.Bounds.Width, 0), window)!.Value.X).Min();
             Assert.True(chevronRight <= timerLeft - 4, $"шеврон {chevronRight}, таймер {timerLeft}");
             using var frame = window.CaptureRenderedFrame();
             string folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "snapshots")).FullName; // порядок тестов не задан
@@ -345,7 +392,7 @@ public class PanelTests
         Assert.Equal(Tray.Look.Attention, Tray.LookFor(model));
         model.UpdateRecording(new(RecordingState.Recording, 48000, 0, 0, stats));
         model.SetRoute(new RecordingRoute("builtin", "monitor", MicrophoneFallback: true));
-        Assert.Equal(Tray.Look.Attention, Tray.LookFor(model)); // гарнитура пропала — пишем, но с предупреждением
+        Assert.Equal(Tray.Look.Recording, Tray.LookFor(model)); // гарнитура пропала — пишем с системного без предупреждения
     }
 
     [Fact]
@@ -362,13 +409,14 @@ public class PanelTests
 
         List<DevicePreferences> saved = [];
         var model = new MainPanelModel(new(), saved.Add);
-        model.ApplySettings(RecordingFormat.Opus, settings.Folder, saveMono: true, settings.MicrophoneVolume, settings.SystemVolume);
+        model.ApplySettings(RecordingFormat.Opus, settings.Folder, saveMono: true, settings.MicrophoneVolume, settings.SystemVolume,
+            openFolderOnFinish: false);
         var written = Assert.Single(saved);
-        Assert.Equal(("opus", "/data/calls", true, 2.0, .5), (written.Format, written.Folder, written.SaveMono, written.MicrophoneVolume, written.SystemVolume));
+        Assert.Equal(("opus", "/data/calls", true, 2.0, .5, false), (written.Format, written.Folder, written.SaveMono, written.MicrophoneVolume, written.SystemVolume, written.OpenFolderOnFinish));
     }
 
     [Fact]
-    public void SavedNoticeShowsRenamedFileUntilNextRecording()
+    public void SavedNoticeShowsRenamedFileForTenSeconds()
     {
         var model = new MainPanelModel(new(), _ => { });
         model.Apply(Desk);
@@ -376,6 +424,13 @@ public class PanelTests
         model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats, Files: new("/r/2026-10-26_14-30.mp3")));
         model.SetSaved(new("/r/2026-10-26_14-30_Иванов.mp3"));
         Assert.Contains("2026-10-26_14-30_Иванов.mp3", model.Notice);
+        model.ExpireSaved(DateTime.UtcNow.AddSeconds(9));
+        Assert.Contains("Иванов", model.Notice);
+        model.ExpireSaved(DateTime.UtcNow.AddSeconds(11));
+        Assert.Null(model.Notice); // 10 с — и хватит
+        model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, stats));
+        model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats, Files: new("/r/2026-10-26_15-00.mp3")));
+        Assert.Contains("15-00", model.Notice); // следующая запись — снова видно
         model.UpdateRecording(new(RecordingState.Recording, 0, 0, 0, stats));
         model.UpdateRecording(new(RecordingState.Preview, 0, 0, 0, stats));
         Assert.Null(model.Notice);
@@ -404,5 +459,29 @@ public class PanelTests
             float speech(double k) => (float)(.08 + .6 * Math.Abs(Math.Sin(i * k)));
             model.UpdateRecording(new(state, 480000, client ? .003f : speech(1.1), client ? speech(.7) : .004f, new(0, 0, 0, 0, 0, 0)));
         }
+    }
+
+    [AvaloniaFact]
+    public void TrayMenuFollowsRecordingState()
+    {
+        var model = new MainPanelModel(new(), _ => { });
+        List<string> calls = [];
+        var menu = new TrayMenuWindow(model, () => calls.Add("start"), () => calls.Add("pause"), () => calls.Add("stop"),
+            () => calls.Add("show"), () => calls.Add("folder"), () => calls.Add("quit"));
+        string[] Visible() { menu.UpdateLayout(); return [.. menu.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)
+            .Select(b => string.Join(" ", b.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)))]; }
+        menu.Show();
+        Assert.Equal(["Начать запись", "Открыть окно", "Открыть папку записей", "Выход"], Visible());
+        var stats = new SynchronizerStatistics(0, 0, 0, 0, 0, 0);
+        model.UpdateRecording(new(RecordingState.Recording, 48000, 0, 0, stats));
+        menu.Refresh();
+        Assert.Equal(["Пауза", "Остановить и сохранить", "Открыть окно", "Открыть папку записей", "Выход"], Visible());
+        model.UpdateRecording(new(RecordingState.Paused, 48000, 0, 0, stats));
+        menu.Refresh();
+        Assert.Equal("Продолжить", Visible()[0]);
+        menu.GetVisualDescendants().OfType<Button>().First(b => b.IsVisible).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(["pause"], calls);
+        Assert.False(menu.IsVisible); // пункт закрывает меню
+        menu.ClosePermanently();
     }
 }

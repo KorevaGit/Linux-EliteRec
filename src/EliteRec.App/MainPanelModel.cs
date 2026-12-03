@@ -37,9 +37,10 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     public event Action? SelectionChanged;
     public DevicePreferences Preferences => _preferences;
     public bool CanChooseDevices => !_busy && !IsRecording;
-    public bool CanStartRecording => !_busy && _recording?.State == RecordingState.Preview;
-    public bool CanPauseRecording => !_busy && IsRecording;
-    public bool CanStopRecording => !_busy && IsRecording;
+    // Без busy-гашения: таблетка меняется один раз по клику; двойные команды отсекает RunCommandAsync
+    public bool CanStartRecording => _recording?.State == RecordingState.Preview;
+    public bool CanPauseRecording => IsRecording;
+    public bool CanStopRecording => IsRecording;
     public bool IsRecording => _recording?.State is RecordingState.Recording or RecordingState.Paused;
     public bool ShowStart => !IsRecording;
     public bool IsPaused => _recording?.State == RecordingState.Paused;
@@ -52,7 +53,7 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     {
         RecordingState.Recording => Text.Get("RecordingNotice"),
         RecordingState.Paused => Text.Get("PausedNotice"),
-        RecordingState.Preview when (_saved ?? _recording?.Files) is { } files => Text.Get("Saved") + " " + Path.GetFileName(files.StereoPath),
+        RecordingState.Preview when SavedFiles is { } files => Text.Get("Saved") + " " + Path.GetFileName(files.StereoPath),
         RecordingState.Preview => Text.Get("LivePreview"),
         _ => Text.Get("AwaitingAudio"),
     });
@@ -103,14 +104,15 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     /// Текст в окне — только по делу (макет 6: минимум текста): предупреждение, «Сохранено …» после
     /// записи или состояние, пока звука нет (подключение, устройства недоступны). Иначе всё говорит волна.
     /// </summary>
-    public string? Notice => IsWarning || (_saved ?? _recording?.Files) is not null ? RecordingHint : _recording is null ? Status : null;
+    public string? Notice => IsWarning || (!IsRecording && SavedFiles is not null) ? RecordingHint : _recording is null ? Status : null;
     public bool HasNotice => Notice is not null;
     public string MicrophoneLabel => _microphone?.Title ?? "";
     public string OutputLabel => _output?.Title ?? "";
 
     public void UpdateRecording(RecordingSnapshot? recording, bool busy = false)
     {
-        if (recording?.State == RecordingState.Recording) _saved = null; // новая запись — прежнее «Сохранено» неактуально
+        if (recording?.State == RecordingState.Recording) { _saved = null; _savedAt = null; _savedExpired = false; } // новая запись — прежнее «Сохранено» неактуально
+        else if (recording?.Files is not null && _savedAt is null && !_savedExpired) _savedAt = DateTime.UtcNow;
         _recording = recording; _busy = busy;
         if (recording is not null && Animate)
             Wave.Add(_clock.Elapsed.TotalSeconds, recording.MicrophonePeak, recording.SystemPeak, recording.State == RecordingState.Paused);
@@ -118,6 +120,17 @@ public sealed class MainPanelModel : INotifyPropertyChanged
             nameof(CanStopRecording), nameof(IsRecording), nameof(ShowStart), nameof(TimerLabel), nameof(PauseLabel),
             nameof(MicrophonePeak), nameof(SystemPeak), nameof(RecordingHint), nameof(Notice), nameof(HasNotice), nameof(Status), nameof(IsWarning), nameof(IsPaused), nameof(IsLive) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
+
+    /// <summary>Только волна, без кнопок: пока идёт команда («Записать»/«Стоп»), на экране
+    /// её оптимистичный отклик, а волна визуализации не должна замирать. Состояние не
+    /// проверяем: команда исполняется воркером на ~250 мс позже реального времени
+    /// (буферный запас сведения), и всё это время снапшот ещё в прежнем состоянии —
+    /// уровни в нём живые, волне они и нужны.</summary>
+    public void UpdateWave(RecordingSnapshot? recording)
+    {
+        if (recording is not null && Animate)
+            Wave.Add(_clock.Elapsed.TotalSeconds, recording.MicrophonePeak, recording.SystemPeak, recording.State == RecordingState.Paused);
     }
 
     public IReadOnlyList<FormatOption> Formats { get; } =
@@ -128,11 +141,12 @@ public sealed class MainPanelModel : INotifyPropertyChanged
         set { if (value is not null) Format = value.Value; }
     }
     /// <summary>Настройки из окна настроек — сохраняются одной записью.</summary>
-    public void ApplySettings(RecordingFormat format, string? folder, bool saveMono, double microphoneVolume, double systemVolume, bool? lightTheme = null)
+    public void ApplySettings(RecordingFormat format, string? folder, bool saveMono, double microphoneVolume, double systemVolume,
+        bool openFolderOnFinish, bool? lightTheme = null)
     {
         if (!CanChooseDevices) return;
         _preferences = _preferences with { Format = format.ToString().ToLowerInvariant(), Folder = folder, SaveMono = saveMono,
-            MicrophoneVolume = microphoneVolume, SystemVolume = systemVolume, LightTheme = lightTheme ?? _preferences.LightTheme };
+            MicrophoneVolume = microphoneVolume, SystemVolume = systemVolume, OpenFolderOnFinish = openFolderOnFinish, LightTheme = lightTheme ?? _preferences.LightTheme };
         Save();
         foreach (string property in new[] { nameof(Format), nameof(FormatChoice), nameof(RecordingHint), nameof(Notice), nameof(HasNotice), nameof(SettingsError) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
@@ -141,11 +155,24 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     /// <summary>Файлы сохранённой записи после переименования — для «Сохранено: …».</summary>
     public void SetSaved(RecordingFiles files)
     {
-        _saved = files;
+        _saved = files; _savedAt ??= DateTime.UtcNow;
         foreach (string property in new[] { nameof(RecordingHint), nameof(Notice), nameof(HasNotice) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
     private RecordingFiles? _saved;
+    private DateTime? _savedAt;
+    private bool _savedExpired;
+    private static readonly TimeSpan SavedShown = TimeSpan.FromSeconds(10);
+    private RecordingFiles? SavedFiles => _savedExpired ? null : _saved ?? _recording?.Files;
+
+    /// <summary>«Сохранено: …» висит <see cref="SavedShown"/> с момента сохранения, дальше окно снова молчит.</summary>
+    public void ExpireSaved(DateTime now)
+    {
+        if (_savedExpired || _savedAt is not { } at || now - at < SavedShown) return;
+        _savedExpired = true;
+        foreach (string property in new[] { nameof(RecordingHint), nameof(Notice), nameof(HasNotice) })
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
 
     public RecordingFormat Format
     {
@@ -169,9 +196,7 @@ public sealed class MainPanelModel : INotifyPropertyChanged
         : _route is not { } r ? null
         : r.MicrophoneSource is null ? Text.Get("MicrophoneSilent")
         : r.MicrophoneSilent ? Text.Get(r.MicrophoneSource == _silentAlone ? "HeadsetSilentAlone" : "HeadsetSilent")
-        : r.SystemSource is null ? Text.Get("SystemSilent")
-        : r.MicrophoneFallback ? Text.Get("MicrophoneFallback")
-        : r.SystemFallback ? Text.Get("SystemFallback") : null;
+        : r.SystemSource is null ? Text.Get("SystemSilent") : null; // пропавшее — молча «Системный» (ForgetMissingDevices)
     public bool HasDeviceWarning => DeviceWarning is not null;
 
     /// <param name="silentSource">Молчащий микрофон; если маршрут остался на нём — заменить нечем.</param>
@@ -244,6 +269,24 @@ public sealed class MainPanelModel : INotifyPropertyChanged
                 : choice.IsMissing ? string.Format(CultureInfo.CurrentCulture, Text.Get("Missing"), name) : name;
             return new DeviceOption(choice.Id, title, choice.Device?.DisplayName);
         }).ToArray();
+
+    /// <summary>
+    /// Выбранного устройства нет — выбор становится «Системный» и сохраняется: пропавшее (гарнитура, NoiseTorch)
+    /// не висит «— недоступно». Во время записи маршрут и так идёт с системного; выбор сменится после «Стоп».
+    /// </summary>
+    public bool ForgetMissingDevices()
+    {
+        if (!_snapshot.ServerAvailable || !CanChooseDevices) return false;
+        var preferences = _preferences with
+        {
+            MicrophoneId = _snapshot.Resolve(AudioDeviceDirection.Capture, _preferences.MicrophoneId) is null ? null : _preferences.MicrophoneId,
+            OutputId = _snapshot.Resolve(AudioDeviceDirection.Render, _preferences.OutputId) is null ? null : _preferences.OutputId,
+        };
+        if (preferences == _preferences) return false;
+        _preferences = preferences;
+        Save(); Apply(_snapshot); SelectionChanged?.Invoke();
+        return true;
+    }
 
     private void Save()
     {

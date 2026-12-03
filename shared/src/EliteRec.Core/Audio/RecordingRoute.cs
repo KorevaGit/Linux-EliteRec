@@ -18,6 +18,13 @@ public sealed record RecordingRoute(string? MicrophoneSource, string? SystemSour
     /// Источник, признанный молчащим (ровно нули дольше порога): обходится как пропавший —
     /// системный, а если системный и есть он, то любой другой доступный микрофон.
     /// </param>
+    /// <summary>
+    /// Ровно нули дольше порога значат «гарнитура выключена» только у настоящего устройства (приёмник в USB, Bluetooth).
+    /// Шумодавы (EliteMic, NoiseTorch) закрывают шлюз нулями, пока менеджер молчит, — это не выключенная гарнитура.
+    /// </summary>
+    public static bool ZerosMeanSwitchedOff(string source) =>
+        source.StartsWith("alsa_", StringComparison.Ordinal) || source.StartsWith("bluez_", StringComparison.Ordinal);
+
     public static RecordingRoute For(AudioDeviceSnapshot snapshot, string? microphoneId, string? outputId,
         string? silentMicrophone = null)
     {

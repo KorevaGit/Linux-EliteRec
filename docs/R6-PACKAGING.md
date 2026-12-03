@@ -15,7 +15,7 @@ Debian 13 и Ubuntu 24.04 (основа Linux Mint 22). Канал EliteRec на
 | `/opt/eliterec/EliteRec` | программа с рантаймом .NET (self-contained, ReadyToRun) |
 | `/opt/eliterec/eliterec-updater` | обновляльщик (тот же рантайм) |
 | `/opt/eliterec/provisioning.json` | заводская настройка: канал, пара Basic, открытый ключ линии |
-| `/usr/lib/systemd/system/eliterec-updater.{service,timer}` | служба обновления от root и такт раз в 10 мин |
+| `/usr/lib/systemd/system/eliterec-updater.{service,timer,path}` | служба обновления от root, такт раз в 4 ч и проверка по отметке (path) |
 | `/var/lib/eliterec/updates` (1777), `/var/lib/eliterec/updater` (0700) | отметки «пишу»; скачанные пакеты |
 | `/usr/share/applications/eliterec.desktop` | ярлык в меню («Запись звонков») |
 | `/etc/xdg/autostart/eliterec.desktop` | автозапуск в трей (`--tray`); менеджер выключает у себя |
@@ -70,7 +70,10 @@ published_at, notes). **Ключ свой у линии EliteRec**: манифе
 `5aEKL0uFl650KpaBCFpkZrBMAkzlrFAcfereKsELVBI=` — в `provisioning.json` пакета.
 
 **Такт** (`src/EliteRec.Updater`, `eliterec-updater.service` от root, таймер — через
-5 мин после загрузки и раз в 10 мин):
+5 мин после загрузки и раз в 4 часа; как у EliteSIP, службу будит и отметка
+согласия `update-requested` в общем каталоге — её пишет приложение при запуске
+(через минуту после старта) и по кнопке «Проверить обновления» в настройках;
+`eliterec-updater.path` поднимает службу сразу):
 
 1. манифест с паролем канала; подпись ключом линии; пакет — только https, тот же
    хост и каталог EliteRec; версия строго новее установленной (`dpkg-query`);
@@ -85,6 +88,10 @@ published_at, notes). **Ключ свой у линии EliteRec**: манифе
    сама служба в песочнице `ProtectSystem=strict` в `/opt` писать не может;
 6. EliteRec поднимается обратно в трей в сеансе каждого
    (`systemd-run --user -M <пользователь>@`), и после неудачной установки — прежний.
+
+Ответ каждого такта обновляльщик пишет в `/var/lib/eliterec/updates/status`
+(`UpdateExchange.WriteStatus` — строка лога с отметкой времени); окно настроек
+показывает её и ждёт свежую после «Проверить обновления».
 
 **«Не во время записи»** (`UpdateCoordination`): приложение перед записью сначала
 ставит отметку «пишу» (`/var/lib/eliterec/updates/recording-<pid>`), потом

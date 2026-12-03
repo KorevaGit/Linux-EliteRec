@@ -1,0 +1,190 @@
+<!--
+    Кнопки EliteSIP (Theme/Controls.axaml): плашка цвета поверхности управления
+    на Border#Surface — объём от градиента, тени и нижней грани; фон презентера
+    прозрачен, чтобы наведение SimpleTheme не красило кнопку серым.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Button.surface">
+    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Surface"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}"
+                BoxShadow="0 3 9 0 #29000000">
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.surface /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.surface:pointerover /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+  </Style>
+  <Style Selector="Button.surface:pressed /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+  </Style>
+  <Style Selector="Button.surface:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <Style Selector="Button.surface:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- Chrome: значок на прозрачном фоне, 22 × 22. -->
+  <Style Selector="Button.surface.chrome">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="MinWidth" Value="22" />
+    <Setter Property="Height" Value="22" />
+  </Style>
+
+  <!-- Пилюля: свой шаблон с Border#Surface — наведение красится со скруглением
+       (дефолтный шаблон SimpleTheme красит ховер прямоугольником на ContentPresenter);
+       верхняя грань — призрачная PillEdgeBrush: объём без белой полосы -->
+  <Style Selector="Button.pill">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
+    <Setter Property="Padding" Value="18,0" />
+    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PillEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}" BoxShadow="0 3 9 0 #29000000">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.pill /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.pill:pointerover /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+  </Style>
+  <Style Selector="Button.pill:pressed /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" />
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+  </Style>
+  <Style Selector="Button.pill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <Style Selector="Button.pill:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- Акцентная пилюля («Сохранить») — в цвет канала микрофона, как выбранная строка формата;
+       на светлом золоте — тёмный текст, иначе не читается; наведение — чуть светлее золота -->
+  <Style Selector="Button.pill.primary">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#E5C46F" />
+        <GradientStop Offset="1" Color="#C5A04F" />
+      </LinearGradientBrush>
+    </Setter>
+    <Setter Property="Foreground" Value="#242424" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.pill.primary:pointerover /template/ Border#Surface">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#EFCF7E" />
+        <GradientStop Offset="1" Color="#D2AC5C" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector="Button.pill.primary:pressed /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource MicrophoneBrush}" />
+  </Style>
+
+  <!-- Карточка настроек — как Border.card в EliteSIP. -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="13,9" /><!-- отступы карточки из EliteSIP (SettingsKit) -->
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="BoxShadow" Value="0 3 7 0 #16000000" />
+  </Style>
+
+  <!-- Переключатель EliteSIP (Theme/SettingsKit.axaml, CheckBox.switch):
+       подпись слева, дорожка справа; включён — зелёная дорожка, бегунок справа -->
+  <Style Selector="CheckBox.switch">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid MinHeight="47" ColumnDefinitions="*,Auto">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Name="Track" Width="33" Height="19" CornerRadius="10"
+                  Background="{DynamicResource ControlPressedBrush}" VerticalAlignment="Center">
+            <Ellipse Name="Knob" Width="13" Height="13" Fill="#EEEEEE" Margin="3,0,0,0" HorizontalAlignment="Left" />
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CheckBox.switch:checked /template/ Border#Track">
+    <Setter Property="Background" Value="#468D35" />
+  </Style>
+  <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+  </Style>
+  <Style Selector="CheckBox.switch:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <!-- Пункт меню трея (TrayMenuWindow): прозрачный, наведение — плашка ControlHoverBrush со скруглением. -->
+  <Style Selector="Button.tray-menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Surface" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tray-menu /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="Button.tray-menu:pointerover /template/ Border#Surface, Button.tray-menu:focus-visible /template/ Border#Surface">
+    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+  </Style>
+  <Style Selector="Button.tray-menu:pressed /template/ Border#Surface"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" /></Style>
+  <Style Selector="Button.tray-menu:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+</Styles>
