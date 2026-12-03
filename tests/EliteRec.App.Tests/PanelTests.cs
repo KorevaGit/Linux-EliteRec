@@ -34,11 +34,11 @@ public class PanelTests
         try
         {
             var frame = Assert.Single(window.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("frame"));
-            Assert.Equal(Color.Parse("#191919"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+            Assert.Equal(Color.Parse("#191C20"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
 
             window.RequestedThemeVariant = ThemeVariant.Light;
 
-            Assert.Equal(Color.Parse("#F8F6F1"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+            Assert.Equal(Color.Parse("#E3E6EB"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
         }
         finally
         {
@@ -361,11 +361,16 @@ public class PanelTests
         Assert.Contains("доступна", settings.TestStatus);
     }
 
-    [AvaloniaFact]
-    public void SettingsWindowRenders()
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SettingsWindowRenders(bool light)
     {
         var settings = new SettingsModel(RecordingFormat.Mp3, testAvailable: true, null, "/home/manager/Рабочий стол/Записи EliteRec");
-        var window = new SettingsWindow(settings, null);
+        var window = new SettingsWindow(settings, null)
+        {
+            RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark,
+        };
         try
         {
             window.Show();
@@ -373,7 +378,7 @@ public class PanelTests
             using var frame = window.CaptureRenderedFrame();
             string folder = Path.Combine(AppContext.BaseDirectory, "snapshots");
             Directory.CreateDirectory(folder);
-            frame!.Save(Path.Combine(folder, "r5-settings.png"), PngBitmapEncoderOptions.Default);
+            frame!.Save(Path.Combine(folder, light ? "r5-settings-light.png" : "r5-settings.png"), PngBitmapEncoderOptions.Default);
         }
         finally { window.Close(); }
     }

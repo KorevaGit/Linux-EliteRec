@@ -6,91 +6,151 @@
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
       <!-- Каналы EliteRec: левый «Вы», правый «Система» — разделение цветов сохранено -->
-      <SolidColorBrush x:Key="MicrophoneBrush" Color="#D6B35C" />
+      <SolidColorBrush x:Key="MicrophoneBrush" Color="#D8C6A5" />
       <SolidColorBrush x:Key="SystemBrush" Color="#7FB0E8" />
 
       <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F2F2" />
-      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#BCBCBC" />
-      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FFA3ABB4" />
-      <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#191919" />
-      <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#191919" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C3C9D1" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#A8B1BE" />
+      <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#191C20" />
+      <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#22262C" />
       <SolidColorBrush x:Key="CaptionButtonForeground" Color="#F1F1EF" />
       <SolidColorBrush x:Key="SeparatorBrush" Color="#26FFFFFF" />
-      <SolidColorBrush x:Key="FieldBrush" Color="#202020" />
-      <SolidColorBrush x:Key="SurfaceBrush" Color="#363636" />
+      <SolidColorBrush x:Key="FieldBrush" Color="#15181D" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#343940" />
       <SolidColorBrush x:Key="ControlBorderBrush" Color="#20FFFFFF" />
       <SolidColorBrush x:Key="AccentBrush" Color="#FFD8C6A5" />
       <!-- Верхняя грань пилюли — совсем призрачная: объём, а не белая полоса -->
       <SolidColorBrush x:Key="PillEdgeBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#C7AD80" />
       <SolidColorBrush x:Key="CautionBrush" Color="#FFFCA02E" />
       <SolidColorBrush x:Key="SettingsGreenBrush" Color="#78CD61" />
-      <SolidColorBrush x:Key="SettingsTrackBrush" Color="#484848" />
+      <SolidColorBrush x:Key="SettingsTrackBrush" Color="#545D68" />
       <SolidColorBrush x:Key="SettingsLineBrush" Color="#13FFFFFF" />
 
       <LinearGradientBrush x:Key="SurfaceGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#363636" Offset="0" /><GradientStop Color="#2B2B2B" Offset="1" />
+        <GradientStop Color="#343940" Offset="0" /><GradientStop Color="#272B31" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#363636" Offset="0" /><GradientStop Color="#2e2e2e" Offset="1" />
+        <GradientStop Color="#343940" Offset="0" /><GradientStop Color="#292E35" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#3b3b3b" Offset="0" /><GradientStop Color="#323232" Offset="1" />
+        <GradientStop Color="#414750" Offset="0" /><GradientStop Color="#343A42" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlPressedBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#222222" Offset="0" /><GradientStop Color="#282828" Offset="1" />
+        <GradientStop Color="#20242A" Offset="0" /><GradientStop Color="#282D34" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="FieldGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#3c3c3c" Offset="0" /><GradientStop Color="#303030" Offset="1" />
+        <GradientStop Color="#323840" Offset="0" /><GradientStop Color="#282D34" Offset="1" />
       </LinearGradientBrush>
       <SolidColorBrush x:Key="MicLabelBrush" Color="#E6D3A3" />
       <SolidColorBrush x:Key="SystemLabelBrush" Color="#C4DAF4" />
       <SolidColorBrush x:Key="WarningTextBrush" Color="#F0D48A" />
       <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#CC2E2717" />
       <SolidColorBrush x:Key="WarningEdgeBrush" Color="#6B5626" />
+      <LinearGradientBrush x:Key="MicrophoneWaveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#00BFA679" Offset="0" />
+        <GradientStop Color="#BFA679" Offset="0.28" />
+        <GradientStop Color="#F2DDB5" Offset="0.5" />
+        <GradientStop Color="#BFA679" Offset="0.72" />
+        <GradientStop Color="#00BFA679" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="SystemWaveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#007FB0E8" Offset="0" />
+        <GradientStop Color="#7FB0E8" Offset="0.28" />
+        <GradientStop Color="#B7D4F5" Offset="0.5" />
+        <GradientStop Color="#7FB0E8" Offset="0.72" />
+        <GradientStop Color="#007FB0E8" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="WaveAxisBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#00A8B1BE" Offset="0" />
+        <GradientStop Color="#59A8B1BE" Offset="0.28" />
+        <GradientStop Color="#59A8B1BE" Offset="0.5" />
+        <GradientStop Color="#59A8B1BE" Offset="0.72" />
+        <GradientStop Color="#00A8B1BE" Offset="1" />
+      </LinearGradientBrush>
+      <RadialGradientBrush x:Key="MicrophoneGlowBrush">
+        <GradientStop Color="#59D8C6A5" Offset="0" />
+        <GradientStop Color="#00D8C6A5" Offset="0.7" />
+      </RadialGradientBrush>
+      <RadialGradientBrush x:Key="SystemGlowBrush">
+        <GradientStop Color="#597FB0E8" Offset="0" />
+        <GradientStop Color="#007FB0E8" Offset="0.7" />
+      </RadialGradientBrush>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <!-- Каналы EliteRec: левый «Вы», правый «Система» — разделение цветов сохранено -->
       <SolidColorBrush x:Key="MicrophoneBrush" Color="#846014" />
       <SolidColorBrush x:Key="SystemBrush" Color="#245E9D" />
 
-      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#27241F" />
-      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#514B40" />
-      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#665E50" />
-      <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F8F6F1" />
-      <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#F8F6F1" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#23272D" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#3C4550" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#495560" />
+      <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#E3E6EB" />
+      <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#D3DAE3" />
       <SolidColorBrush x:Key="CaptionButtonForeground" Color="#38342D" />
-      <SolidColorBrush x:Key="SeparatorBrush" Color="#D7D1C4" />
-      <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="SurfaceBrush" Color="#EEEAE1" />
-      <SolidColorBrush x:Key="ControlBorderBrush" Color="#D2CABB" />
+      <SolidColorBrush x:Key="SeparatorBrush" Color="#B3BDCA" />
+      <SolidColorBrush x:Key="FieldBrush" Color="#F9FAFC" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#F2F4F7" />
+      <SolidColorBrush x:Key="ControlBorderBrush" Color="#A6B0BD" />
       <SolidColorBrush x:Key="AccentBrush" Color="#785A25" />
       <!-- Верхняя грань пилюли — совсем призрачная: объём, а не белая полоса -->
-      <SolidColorBrush x:Key="PillEdgeBrush" Color="#FFFFFFFF" />
+      <SolidColorBrush x:Key="PillEdgeBrush" Color="#F9FAFCFF" />
+      <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#C7AD80" />
       <SolidColorBrush x:Key="CautionBrush" Color="#8A4D06" />
       <SolidColorBrush x:Key="SettingsGreenBrush" Color="#286539" />
-      <SolidColorBrush x:Key="SettingsTrackBrush" Color="#CBC2B4" />
-      <SolidColorBrush x:Key="SettingsLineBrush" Color="#DDD6C9" />
+      <SolidColorBrush x:Key="SettingsTrackBrush" Color="#8895A6" />
+      <SolidColorBrush x:Key="SettingsLineBrush" Color="#B7C0CD" />
 
       <LinearGradientBrush x:Key="SurfaceGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#EEEAE1" Offset="0" /><GradientStop Color="#E3DED3" Offset="1" />
+        <GradientStop Color="#F2F4F7" Offset="0" /><GradientStop Color="#E5E9EE" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#EEEAE1" Offset="0" /><GradientStop Color="#E7E2D8" Offset="1" />
+        <GradientStop Color="#F2F4F7" Offset="0" /><GradientStop Color="#DCE2E9" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#F7F3EA" Offset="0" /><GradientStop Color="#EDE7DC" Offset="1" />
+        <GradientStop Color="#F8FAFC" Offset="0" /><GradientStop Color="#E7EDF5" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="ControlPressedBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#D8D0C0" Offset="0" /><GradientStop Color="#E1DACD" Offset="1" />
+        <GradientStop Color="#C0CCD9" Offset="0" /><GradientStop Color="#D4DEE9" Offset="1" />
       </LinearGradientBrush>
       <LinearGradientBrush x:Key="FieldGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#FFFFFF" Offset="0" /><GradientStop Color="#EFEAE0" Offset="1" />
+        <GradientStop Color="#F9FAFC" Offset="0" /><GradientStop Color="#E6ECF3" Offset="1" />
       </LinearGradientBrush>
       <SolidColorBrush x:Key="MicLabelBrush" Color="#72500D" />
       <SolidColorBrush x:Key="SystemLabelBrush" Color="#245487" />
       <SolidColorBrush x:Key="WarningTextBrush" Color="#75500A" />
       <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF0CC" />
       <SolidColorBrush x:Key="WarningEdgeBrush" Color="#C9A963" />
+      <LinearGradientBrush x:Key="MicrophoneWaveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#00846014" Offset="0" />
+        <GradientStop Color="#846014" Offset="0.28" />
+        <GradientStop Color="#A87D38" Offset="0.5" />
+        <GradientStop Color="#846014" Offset="0.72" />
+        <GradientStop Color="#00846014" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="SystemWaveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#00245E9D" Offset="0" />
+        <GradientStop Color="#245E9D" Offset="0.28" />
+        <GradientStop Color="#3676B7" Offset="0.5" />
+        <GradientStop Color="#245E9D" Offset="0.72" />
+        <GradientStop Color="#00245E9D" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="WaveAxisBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#00728298" Offset="0" />
+        <GradientStop Color="#64728298" Offset="0.28" />
+        <GradientStop Color="#64728298" Offset="0.5" />
+        <GradientStop Color="#64728298" Offset="0.72" />
+        <GradientStop Color="#00728298" Offset="1" />
+      </LinearGradientBrush>
+      <RadialGradientBrush x:Key="MicrophoneGlowBrush">
+        <GradientStop Color="#49C5A675" Offset="0" />
+        <GradientStop Color="#00C5A675" Offset="0.7" />
+      </RadialGradientBrush>
+      <RadialGradientBrush x:Key="SystemGlowBrush">
+        <GradientStop Color="#4987B6E9" Offset="0" />
+        <GradientStop Color="#0087B6E9" Offset="0.7" />
+      </RadialGradientBrush>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

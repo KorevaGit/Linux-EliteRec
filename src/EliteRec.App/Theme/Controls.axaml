@@ -8,7 +8,7 @@
     <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -67,7 +67,7 @@
     <Setter Property="Padding" Value="18,0" />
     <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PillEdgeBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -106,8 +106,8 @@
   <Style Selector="Button.pill.primary">
     <Setter Property="Background">
       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#E5C46F" />
-        <GradientStop Offset="1" Color="#C5A04F" />
+        <GradientStop Offset="0" Color="#E9D9B9" />
+        <GradientStop Offset="1" Color="#C7AD80" />
       </LinearGradientBrush>
     </Setter>
     <Setter Property="Foreground" Value="#242424" />
@@ -117,13 +117,13 @@
   <Style Selector="Button.pill.primary:pointerover /template/ Border#Surface">
     <Setter Property="Background">
       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#EFCF7E" />
-        <GradientStop Offset="1" Color="#D2AC5C" />
+        <GradientStop Offset="0" Color="#F2E3C6" />
+        <GradientStop Offset="1" Color="#D2BA91" />
       </LinearGradientBrush>
     </Setter>
   </Style>
   <Style Selector="Button.pill.primary:pressed /template/ Border#Surface">
-    <Setter Property="Background" Value="{DynamicResource MicrophoneBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
   </Style>
 
   <!-- Карточка настроек — как Border.card в EliteSIP. -->
@@ -132,7 +132,7 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="13,9" /><!-- отступы карточки из EliteSIP (SettingsKit) -->
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BoxShadow" Value="0 3 7 0 #16000000" />
   </Style>
 

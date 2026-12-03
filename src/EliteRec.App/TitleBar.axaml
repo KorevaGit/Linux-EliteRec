@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="EliteRec.App.TitleBar" Height="32" Background="Transparent">
+             x:Class="EliteRec.App.TitleBar" Height="32" Background="{DynamicResource TitleBarBackgroundBrush}">
   <!-- Заголовок и кнопки окна — как в EliteSIP (Theme/DrawnCaption.cs + Graphite.axaml):
        монохромные значки 12×12 (линия, квадрат, крестик), прозрачные кнопки 38×32,
        наведение — поле, у «закрыть» — красная плашка с белым крестиком. -->

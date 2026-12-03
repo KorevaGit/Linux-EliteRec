@@ -142,11 +142,15 @@ public sealed class MainPanelModel : INotifyPropertyChanged
     }
     /// <summary>Настройки из окна настроек — сохраняются одной записью.</summary>
     public void ApplySettings(RecordingFormat format, string? folder, bool saveMono, double microphoneVolume, double systemVolume,
-        bool openFolderOnFinish, bool? lightTheme = null)
+        bool openFolderOnFinish) =>
+        ApplySettings(format, folder, saveMono, microphoneVolume, systemVolume, openFolderOnFinish, _preferences.LightTheme);
+
+    public void ApplySettings(RecordingFormat format, string? folder, bool saveMono, double microphoneVolume, double systemVolume,
+        bool openFolderOnFinish, bool? lightTheme)
     {
         if (!CanChooseDevices) return;
         _preferences = _preferences with { Format = format.ToString().ToLowerInvariant(), Folder = folder, SaveMono = saveMono,
-            MicrophoneVolume = microphoneVolume, SystemVolume = systemVolume, OpenFolderOnFinish = openFolderOnFinish, LightTheme = lightTheme ?? _preferences.LightTheme };
+            MicrophoneVolume = microphoneVolume, SystemVolume = systemVolume, OpenFolderOnFinish = openFolderOnFinish, LightTheme = lightTheme };
         Save();
         foreach (string property in new[] { nameof(Format), nameof(FormatChoice), nameof(RecordingHint), nameof(Notice), nameof(HasNotice), nameof(SettingsError) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));

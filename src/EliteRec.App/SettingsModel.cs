@@ -6,6 +6,8 @@ using EliteRec.Updates;
 
 namespace EliteRec.App;
 
+public sealed record ThemeItem(bool? Light, string Title);
+
 public sealed record FormatItem(RecordingFormat Value, string Title, string Hint);
 
 /// <summary>
@@ -39,8 +41,15 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public const double MinVolume = .25, MaxVolume = 2;
     private bool _saveMono;
 
-    /// <summary>Кроме стерео-файла писать и общий моно-файл (громкости сторон — только для него).</summary>
-    public bool LightTheme { get; set; }
+    public static IReadOnlyList<ThemeItem> Themes { get; } =
+    [
+        new(null, Text.Get("ThemeSystem")),
+        new(true, Text.Get("ThemeLight")),
+        new(false, Text.Get("ThemeDark")),
+    ];
+
+    public IReadOnlyList<ThemeItem> ThemeChoices => Themes;
+    public ThemeItem SelectedTheme { get; set; } = Themes[0];
 
     public bool SaveMono
     {

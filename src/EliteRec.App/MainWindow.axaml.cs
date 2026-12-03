@@ -377,7 +377,12 @@ public partial class MainWindow : Window
     private void ApplyTheme()
     {
         if (Avalonia.Application.Current is { } app)
-            app.RequestedThemeVariant = Model.Preferences.LightTheme ? ThemeVariant.Light : ThemeVariant.Dark;
+            app.RequestedThemeVariant = Model.Preferences.LightTheme switch
+            {
+                true => ThemeVariant.Light,
+                false => ThemeVariant.Dark,
+                null => ThemeVariant.Default,
+            };
     }
 
     private async void OnOpenSettings(object? sender, RoutedEventArgs e)
@@ -388,7 +393,7 @@ public partial class MainWindow : Window
         {
             SaveMono = preferences.SaveMono,
             OpenFolderOnFinish = preferences.OpenFolderOnFinish,
-            LightTheme = preferences.LightTheme,
+            SelectedTheme = SettingsModel.Themes.Single(theme => theme.Light == preferences.LightTheme),
         };
         string folder = Path.Combine(Path.GetTempPath(), "EliteRec-check-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -396,7 +401,7 @@ public partial class MainWindow : Window
             if (await new SettingsWindow(settings, s => RunSelfTestAsync(s, folder)).ShowDialog<bool>(this))
             {
                 Model.ApplySettings(settings.SelectedFormat.Value, settings.Folder, settings.SaveMono, settings.MicrophoneVolume, settings.SystemVolume,
-                    settings.OpenFolderOnFinish, settings.LightTheme);
+                    settings.OpenFolderOnFinish, settings.SelectedTheme.Light);
                 ApplyTheme();
                 FindIncompleteRecordings(); // в новой папке могут быть свои незавершённые записи
             }

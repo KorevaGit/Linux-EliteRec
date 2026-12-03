@@ -69,6 +69,17 @@ public class DeviceTests
             Assert.Equal(new("missing-usb", null), store.Load());
             store.Save(new(null, "output"));
             Assert.Equal(new(null, "output"), store.Load());
+
+            string file = Path.Combine(directory, "devices.json");
+            File.WriteAllText(file, "{}");
+            Assert.Null(store.Load().LightTheme);
+            File.WriteAllText(file, """{"LightTheme":false}""");
+            Assert.Equal(false, store.Load().LightTheme);
+            File.WriteAllText(file, """{"LightTheme":true}""");
+            Assert.Equal(true, store.Load().LightTheme);
+            store.Save(store.Load() with { LightTheme = null });
+            Assert.Null(store.Load().LightTheme);
+
             Assert.Single(Directory.GetFiles(directory));
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }

@@ -25,7 +25,7 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="ListBox.formats ListBoxItem:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
@@ -33,13 +33,16 @@
     <Style Selector="ListBox.formats ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#E5C46F" />
-          <GradientStop Offset="1" Color="#C5A04F" />
+          <GradientStop Offset="0" Color="#E9D9B9" />
+          <GradientStop Offset="1" Color="#C7AD80" />
         </LinearGradientBrush>
       </Setter>
-      <Setter Property="BorderBrush" Value="#EFCF7E" />
+      <Setter Property="BorderBrush" Value="#AA8C57" />
     </Style>
-    <Style Selector="ListBox.formats ListBoxItem:selected TextBlock">
+    <Style Selector="ListBox.formats ListBoxItem TextBlock.format-hint">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.formats ListBoxItem:selected TextBlock, ListBox.formats ListBoxItem:selected TextBlock.format-hint">
       <Setter Property="Foreground" Value="#242424" />
     </Style>
     <Style Selector="ProgressBar.meter">
@@ -78,6 +81,18 @@
         </StackPanel>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="8,12,8,6" Spacing="12">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,170" ColumnSpacing="12">
+                <TextBlock Text="{x:Static res:Text.ThemeLabel}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ThemeChoices}"
+                          SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" IsEnabled="{Binding IsIdle}"
+                          AutomationProperties.Name="{x:Static res:Text.ThemeLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="app:ThemeItem"><TextBlock Text="{Binding Title}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </Border>
             <TextBlock Classes="caption" Text="ФОРМАТ ЗАПИСИ" />
             <ListBox Classes="formats" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}" IsEnabled="{Binding IsIdle}"
                      AutomationProperties.Name="Формат записи">
@@ -85,7 +100,7 @@
                 <DataTemplate x:DataType="app:FormatItem">
                   <StackPanel Orientation="Horizontal" Spacing="12">
                     <TextBlock Text="{Binding Title}" FontWeight="Bold" Width="44" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="250" />
+                    <TextBlock Classes="format-hint" Text="{Binding Hint}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="250" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -118,7 +133,6 @@
                   </StackPanel>
                 </StackPanel>
                 <CheckBox Classes="switch" Content="{x:Static res:Text.SaveMono}" IsChecked="{Binding SaveMono, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
-                <CheckBox Classes="switch" Content="Светлая тема" IsChecked="{Binding LightTheme, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
                 <CheckBox Classes="switch" Content="{x:Static res:Text.OpenFolderOnFinish}" IsChecked="{Binding OpenFolderOnFinish, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
                 <StackPanel Spacing="8" IsVisible="{Binding SaveMono}">
                   <Grid ColumnDefinitions="22,*,52" ColumnSpacing="10">

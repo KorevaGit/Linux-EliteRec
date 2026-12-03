@@ -17,6 +17,7 @@ public static class Text
     public static string MixCaption => Get(nameof(MixCaption));
     public static string SaveMono => Get(nameof(SaveMono));
     public static string OpenFolderOnFinish => Get(nameof(OpenFolderOnFinish));
+    public static string ThemeLabel => Get(nameof(ThemeLabel));
     public static string Settings => Get(nameof(Settings));
     public static string SelfTest => Get(nameof(SelfTest));
     public static string SelfTestRun => Get(nameof(SelfTestRun));

@@ -10,7 +10,7 @@ namespace EliteRec.Core.Settings;
 // OpenFolderOnFinish — в конце записи показывать файлы в проводнике (иначе молча в папке); по умолчанию да.
 public sealed record DevicePreferences(string? MicrophoneId = null, string? OutputId = null, string Format = "mp3",
     string? Folder = null, double MicrophoneVolume = 1, double SystemVolume = 1, bool SaveMono = false,
-    bool OpenFolderOnFinish = true, bool LightTheme = false);
+    bool OpenFolderOnFinish = true, bool? LightTheme = null);
 
 public sealed class DevicePreferencesStore(string path)
 {
