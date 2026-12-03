@@ -16,7 +16,7 @@
   <Style Selector="ScrollBar:vertical /template/ Track#PART_Track"><Setter Property="IsDirectionReversed" Value="True"/></Style>
   <Style Selector="ScrollBar:horizontal"><Setter Property="Width" Value="NaN"/><Setter Property="MinWidth" Value="0"/><Setter Property="Height" Value="12"/><Setter Property="MinHeight" Value="12"/></Style>
   <Style Selector="ScrollBar:horizontal /template/ Thumb.product-scroll-thumb"><Setter Property="Padding" Value="0,4"/><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="24"/></Style>
-  <Style Selector="ScrollBar:pointerover /template/ Border#ScrollTrack"><Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}"/></Style>
+  <Style Selector="ScrollBar:pointerover /template/ Border#ScrollTrack"><Setter Property="Background" Value="{DynamicResource CardBrush}"/></Style>
   <Style Selector="RepeatButton.scroll-page"><Setter Property="Focusable" Value="False"/><Setter Property="Template"><ControlTemplate><Border Background="Transparent"/></ControlTemplate></Setter></Style>
   <Style Selector="Thumb.product-scroll-thumb"><Setter Property="Focusable" Value="False"/><Setter Property="Template"><ControlTemplate><Border Background="Transparent" Padding="{TemplateBinding Padding}"><Border Name="ScrollPill" Background="{TemplateBinding Background}" CornerRadius="3"/></Border></ControlTemplate></Setter></Style>
   <Style Selector="Thumb.product-scroll-thumb:pointerover, Thumb.product-scroll-thumb:pressed"><Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}"/></Style>

@@ -34,11 +34,16 @@ public class PanelTests
         try
         {
             var frame = Assert.Single(window.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("frame"));
-            Assert.Equal(Color.Parse("#191C20"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+            var title = Assert.Single(window.GetVisualDescendants().OfType<TitleBar>());
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(title.Background).Color);
+            Assert.Equal(Color.Parse("#222222"), Assert.IsAssignableFrom<ISolidColorBrush>(window.TransparencyBackgroundFallback).Color);
+            Assert.Equal(Color.Parse("#2B2B2B"), Assert.IsAssignableFrom<ILinearGradientBrush>(frame.Background).GradientStops[0].Color);
 
             window.RequestedThemeVariant = ThemeVariant.Light;
 
-            Assert.Equal(Color.Parse("#E3E6EB"), Assert.IsAssignableFrom<ISolidColorBrush>(frame.Background).Color);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(title.Background).Color);
+            Assert.Equal(Color.Parse("#F3F3F2"), Assert.IsAssignableFrom<ISolidColorBrush>(window.TransparencyBackgroundFallback).Color);
+            Assert.Equal(Color.Parse("#FAFAF9"), Assert.IsAssignableFrom<ILinearGradientBrush>(frame.Background).GradientStops[0].Color);
         }
         finally
         {
@@ -213,11 +218,19 @@ public class PanelTests
         {
             window.Show();
             var snapshot = new RecordingSnapshot(RecordingState.Recording, 480000, .25f, .65f, new(0, 0, 0, 0, 0, 0));
+            var startButton = window.FindControl<Button>("StartRecordingButton")!;
+            var stopButton = window.FindControl<Button>("StopRecordingButton")!;
+            Assert.True(startButton.IsVisible);
+            Assert.False(stopButton.IsVisible);
+            AssertRecordButtonColor(startButton, "#C5444D");
+
             Conversation(model, RecordingState.Recording);
-            Assert.False(window.FindControl<Button>("StartRecordingButton")!.IsVisible);
+            Assert.False(startButton.IsVisible);
+            Assert.True(stopButton.IsVisible);
             Assert.All(window.GetVisualDescendants().OfType<ComboBox>(), box => Assert.False(box.IsEnabled));
             using var frame = window.CaptureRenderedFrame();
             Assert.NotNull(frame);
+            AssertRecordButtonColor(stopButton, "#C43D47");
             string folder = Path.Combine(AppContext.BaseDirectory, "snapshots");
             Directory.CreateDirectory(folder);
             frame.Save(Path.Combine(folder, "r2-recording.png"), PngBitmapEncoderOptions.Default);
@@ -228,6 +241,13 @@ public class PanelTests
             paused!.Save(Path.Combine(folder, "r5-paused.png"), PngBitmapEncoderOptions.Default);
         }
         finally { window.Close(); }
+    }
+
+    private static void AssertRecordButtonColor(Button button, string expected)
+    {
+        var surface = Assert.Single(button.GetVisualDescendants().OfType<Border>(), b => b.Name == "Surface");
+        var fill = Assert.IsAssignableFrom<ILinearGradientBrush>(surface.Background);
+        Assert.Equal(Color.Parse(expected), fill.GradientStops[0].Color);
     }
 
     [AvaloniaFact]

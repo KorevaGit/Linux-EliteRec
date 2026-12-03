@@ -1,8 +1,3 @@
-<!--
-    Кнопки EliteSIP (Theme/Controls.axaml): плашка цвета поверхности управления
-    на Border#Surface — объём от градиента, тени и нижней грани; фон презентера
-    прозрачен, чтобы наведение SimpleTheme не красило кнопку серым.
--->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Style Selector="Button.surface">
     <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
@@ -20,7 +15,7 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="{TemplateBinding CornerRadius}"
                 Padding="{TemplateBinding Padding}"
-                BoxShadow="0 3 9 0 #29000000">
+                BoxShadow="0 2 5 0 #24000000">
           <ContentPresenter Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -59,14 +54,14 @@
 
   <!-- Пилюля: свой шаблон с Border#Surface — наведение красится со скруглением
        (дефолтный шаблон SimpleTheme красит ховер прямоугольником на ContentPresenter);
-       верхняя грань — призрачная PillEdgeBrush: объём без белой полосы -->
+       скругление сохраняется при наведении. -->
   <Style Selector="Button.pill">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="Height" Value="40" />
-    <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
+    <Setter Property="CornerRadius" Value="20" />
     <Setter Property="Padding" Value="18,0" />
     <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PillEdgeBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -75,7 +70,7 @@
       <ControlTemplate>
         <Border Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}" BoxShadow="0 3 9 0 #29000000">
+                Padding="{TemplateBinding Padding}" BoxShadow="0 2 5 0 #24000000">
           <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                             Foreground="{TemplateBinding Foreground}"
                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -104,23 +99,13 @@
   <!-- Акцентная пилюля («Сохранить») — в цвет канала микрофона, как выбранная строка формата;
        на светлом золоте — тёмный текст, иначе не читается; наведение — чуть светлее золота -->
   <Style Selector="Button.pill.primary">
-    <Setter Property="Background">
-      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#E9D9B9" />
-        <GradientStop Offset="1" Color="#C7AD80" />
-      </LinearGradientBrush>
-    </Setter>
-    <Setter Property="Foreground" Value="#242424" />
+    <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="Button.pill.primary:pointerover /template/ Border#Surface">
-    <Setter Property="Background">
-      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#F2E3C6" />
-        <GradientStop Offset="1" Color="#D2BA91" />
-      </LinearGradientBrush>
-    </Setter>
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
   </Style>
   <Style Selector="Button.pill.primary:pressed /template/ Border#Surface">
     <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
@@ -128,12 +113,12 @@
 
   <!-- Карточка настроек — как Border.card в EliteSIP. -->
   <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="13,9" /><!-- отступы карточки из EliteSIP (SettingsKit) -->
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BoxShadow" Value="0 3 7 0 #16000000" />
+    <Setter Property="BoxShadow" Value="0 2 5 0 #16000000" />
   </Style>
 
   <!-- Переключатель EliteSIP (Theme/SettingsKit.axaml, CheckBox.switch):

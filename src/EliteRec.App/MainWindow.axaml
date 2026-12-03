@@ -21,37 +21,26 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Ellipse.glow">
-      <Setter Property="Width" Value="360" />
-      <Setter Property="Height" Value="360" />
-      <Setter Property="IsHitTestVisible" Value="False" />
-      <Setter Property="VerticalAlignment" Value="Top" />
-    </Style>
     <Style Selector="Grid.wave">
       <Setter Property="Transitions">
         <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.3" /></Transitions>
       </Setter>
     </Style>
     <Style Selector="Grid.wave.paused"><Setter Property="Opacity" Value="0.35" /></Style>
-    <!-- Кнопки с объёмом, как в EliteSIP: вертикальный градиент светлое сверху — тёмное снизу,
-         рамка и затемнение при нажатии. -->
-    <!-- Кнопки-иконки капсулы — Button.surface из EliteSIP (Theme/Controls.axaml); размер и скругление местные -->
     <Style Selector="Button.surface.tool">
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
-      <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
+      <Setter Property="CornerRadius" Value="23" />
       <Setter Property="Padding" Value="0" />
     </Style>
-    <!-- Кнопка «Записать» (в записи — «Стоп»): таблетка; до записи бледная,
-         у «Стоп» — яркая красная со свечением: пишем или нет — видно издалека. -->
     <Style Selector="Button.drop">
       <Setter Property="Focusable" Value="False" />
       <Setter Property="Height" Value="60" />
       <Setter Property="Width" Value="150" /><!-- одинаковая у «Записать» и «Стоп»: капсула не прыгает -->
       <Setter Property="Padding" Value="18,0" />
-      <Setter Property="CornerRadius" Value="6" /><!-- ControlCornerRadius из EliteSIP -->
+      <Setter Property="CornerRadius" Value="30" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Foreground" Value="#FFE9E2" />
+      <Setter Property="Foreground" Value="White" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -59,7 +48,7 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Border Name="Surface" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
-                  BoxShadow="0 3 9 0 #29000000">
+                  BoxShadow="0 2 5 0 #24000000">
             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               Foreground="{TemplateBinding Foreground}"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -71,29 +60,21 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.drop /template/ Border#Surface">
-      <Setter Property="Background">
-        <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
-          <GradientStop Offset="0" Color="#8C5B54" />
-          <GradientStop Offset="1" Color="#5A3631" />
-        </RadialGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource RecordReadyBrush}" />
     </Style>
-    <!-- Наведение/нажатие — как у акцентных кнопок EliteSIP: та же заливка, приглушение -->
-    <Style Selector="Button.drop:pointerover /template/ Border#Surface"><Setter Property="Opacity" Value="0.88" /></Style>
-    <Style Selector="Button.drop:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.75" /></Style>
+    <Style Selector="Button.drop:pointerover /template/ Border#Surface">
+      <Setter Property="Background" Value="{DynamicResource RecordHoverBrush}" />
+    </Style>
+    <Style Selector="Button.drop:pressed /template/ Border#Surface">
+      <Setter Property="Background" Value="{DynamicResource RecordPressedBrush}" />
+      <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+    </Style>
     <Style Selector="Button.drop:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
     <Style Selector="Button.drop.hot /template/ Border#Surface">
-      <!-- Свечение тенью не годится: Avalonia рисует такую тень резким квадратом; красим кольцом -->
-      <Setter Property="BoxShadow" Value="0 3 9 0 #29000000" />
-      <Setter Property="BorderBrush" Value="#66E05A47" />
-      <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="Background">
-        <RadialGradientBrush GradientOrigin="35%,30%" Center="35%,30%" RadiusX="80%" RadiusY="80%">
-          <GradientStop Offset="0" Color="#B84C3B" />
-          <GradientStop Offset="1" Color="#8E3025" />
-        </RadialGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource RecordActiveBrush}" />
     </Style>
+    <Style Selector="Button.drop.hot:pointerover /template/ Border#Surface"><Setter Property="Background" Value="{DynamicResource RecordHoverBrush}" /></Style>
+    <Style Selector="Button.drop.hot:pressed /template/ Border#Surface"><Setter Property="Background" Value="{DynamicResource RecordPressedBrush}" /></Style>
     <!-- Точка у таймера: серая до записи, красная мигает в записи (по таймеру окна, не анимацией), жёлтая на паузе -->
     <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" /></Style>
     <Style Selector="Ellipse.dot.paused"><Setter Property="Fill" Value="{DynamicResource WarningTextBrush}" /></Style>
@@ -102,7 +83,7 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="12,8" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
-      <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
@@ -119,18 +100,12 @@
     </DataTemplate>
   </Window.DataTemplates>
 
-  <!-- Окно без системных рамок: свой заголовок (app:TitleBar) повторяет системный, фон — цвет окна, как в EliteSIP.
-       Скругление верхних углов — как у темы xfwm. -->
   <Panel>
   <Border Classes="frame">
     <Border Classes="frame-inner">
       <DockPanel>
         <app:TitleBar DockPanel.Dock="Top" />
         <Panel>
-          <!-- Подсветка фона за говорящей стороной -->
-          <Ellipse Classes="glow" HorizontalAlignment="Left" Margin="-120,120,0,0" Opacity="{Binding Wave.LeftGlow.Opacity}" Fill="{DynamicResource MicrophoneGlowBrush}" />
-          <Ellipse Classes="glow" HorizontalAlignment="Right" Margin="0,120,-120,0" Opacity="{Binding Wave.RightGlow.Opacity}" Fill="{DynamicResource SystemGlowBrush}" />
-
           <Grid Margin="8" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
             <!-- Верх: устройство «Вы» | таймер | устройство «Система» — устройства просто текстом.
                  Выбор синхронизирует code-behind: новый ItemsSource сбрасывает SelectedItem, и привязка к нему после этого молчит. -->
@@ -165,8 +140,8 @@
             </Grid>
 
             <!-- Незавершённая запись после сбоя -->
-            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="{DynamicResource SurfaceGradientBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1,0,0" CornerRadius="12" Padding="13,9"
-                    BoxShadow="0 3 7 0 #16000000">
+            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="13,9"
+                    BoxShadow="0 1 4 0 #10000000">
               <StackPanel Spacing="8">
                 <TextBlock Text="{Binding RecoveryText}" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" FontSize="12" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
@@ -177,7 +152,9 @@
             </Border>
 
             <!-- Волна: от оси влево — Вы, вправо — Система; на паузе гаснет -->
-            <Grid Grid.Row="2" Classes="wave" Classes.paused="{Binding IsPaused}" ColumnDefinitions="*,2,*" ColumnSpacing="3">
+            <Grid Grid.Row="2" Classes="wave" Classes.paused="{Binding IsPaused}" ColumnDefinitions="*,2,*" ColumnSpacing="3" ClipToBounds="True">
+              <Border IsHitTestVisible="False" Background="{DynamicResource MicrophoneGlowBrush}" Opacity="{Binding Wave.LeftGlow.Opacity}" />
+              <Border Grid.Column="2" IsHitTestVisible="False" Background="{DynamicResource SystemGlowBrush}" Opacity="{Binding Wave.RightGlow.Opacity}" />
               <ItemsControl ItemsSource="{Binding Wave.LeftBars}" FlowDirection="RightToLeft">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -186,7 +163,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Border Grid.Column="1" Height="200" CornerRadius="1" VerticalAlignment="Center" Background="{DynamicResource WaveAxisBrush}" />
+              <Border Grid.Column="1" Height="136" CornerRadius="1" VerticalAlignment="Center" Background="{DynamicResource WaveAxisBrush}" />
               <ItemsControl Grid.Column="2" ItemsSource="{Binding Wave.RightBars}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -224,11 +201,11 @@
                   <Button Name="StartRecordingButton" Classes="drop" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanStartRecording}" Click="OnStartRecording"
                           AutomationProperties.Name="{x:Static res:Text.StartRecording}">
                     <StackPanel Orientation="Horizontal" Spacing="9">
-                      <Ellipse Width="13" Height="13" Fill="#FFE9E2" />
+                      <Ellipse Width="13" Height="13" Fill="White" />
                       <TextBlock Text="{x:Static res:Text.StartRecording}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
-                  <Button Classes="drop hot" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanStopRecording}" Click="OnStopRecording"
+                  <Button Name="StopRecordingButton" Classes="drop hot" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanStopRecording}" Click="OnStopRecording"
                           AutomationProperties.Name="{x:Static res:Text.Stop}">
                     <StackPanel Orientation="Horizontal" Spacing="9">
                       <Border Width="13" Height="13" CornerRadius="3.5" Background="#FFF6F2" />

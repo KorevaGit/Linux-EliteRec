@@ -4,7 +4,6 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <!-- Палитра и кнопки — EliteSIP (графит); каналы «Вы»/«Система» — свои (MicrophoneBrush/SystemBrush) -->
         <ResourceInclude Source="avares://EliteRec.App/Theme/Palette.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
@@ -14,14 +13,13 @@
     <StyleInclude Source="avares://EliteRec.App/Theme/Controls.axaml" />
     <StyleInclude Source="avares://EliteRec.App/Theme/Scrollbars.axaml" />
     <StyleInclude Source="avares://EliteRec.App/Theme/Popups.axaml" />
-    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" /><Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource WindowBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="13" /></Style>
     <Style Selector="Button, ToggleButton, TextBox"><Setter Property="CornerRadius" Value="8" /></Style>
-    <!-- Рамка окон EliteRec (окна без системных рамок, см. TitleBar); цвет — как у окна EliteSIP -->
-    <!-- Окно без декораций — как в EliteSIP: квадратные углы, грань 1px ControlBorderBrush -->
     <Style Selector="Border.frame">
       <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+      <Setter Property="Background" Value="{DynamicResource WindowSurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="14" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.frame-inner">

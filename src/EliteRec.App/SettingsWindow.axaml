@@ -10,8 +10,7 @@
   <Window.Styles>
     <Style Selector="TextBlock.caption">
       <Setter Property="FontSize" Value="11" />
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="LetterSpacing" Value="1" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
     </Style>
     <Style Selector="ListBox.formats">
@@ -23,7 +22,7 @@
       <Setter Property="Padding" Value="12,8" />
       <Setter Property="Margin" Value="0,0,0,6" />
       <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Background" Value="{DynamicResource SurfaceGradientBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
@@ -31,19 +30,13 @@
       <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
     </Style>
     <Style Selector="ListBox.formats ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#E9D9B9" />
-          <GradientStop Offset="1" Color="#C7AD80" />
-        </LinearGradientBrush>
-      </Setter>
-      <Setter Property="BorderBrush" Value="#AA8C57" />
+      <Setter Property="Background" Value="{DynamicResource ThemeSelectionBrush}" />
     </Style>
     <Style Selector="ListBox.formats ListBoxItem TextBlock.format-hint">
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="ListBox.formats ListBoxItem:selected TextBlock, ListBox.formats ListBoxItem:selected TextBlock.format-hint">
-      <Setter Property="Foreground" Value="#242424" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="ProgressBar.meter">
       <Setter Property="Background" Value="{DynamicResource SettingsTrackBrush}" />
@@ -69,8 +62,6 @@
     <Style Selector="TextBlock.result.ok"><Setter Property="Foreground" Value="{DynamicResource SettingsGreenBrush}" /></Style>
   </Window.Styles>
 
-  <!-- Окно без системных рамок: свой заголовок (app:TitleBar) повторяет системный, фон — цвет окна, как в EliteSIP.
-       Скругление верхних углов — как у темы xfwm. -->
   <Border Classes="frame">
     <Border Classes="frame-inner">
       <DockPanel>
@@ -93,7 +84,7 @@
                 </ComboBox>
               </Grid>
             </Border>
-            <TextBlock Classes="caption" Text="ФОРМАТ ЗАПИСИ" />
+            <TextBlock Classes="caption" Text="Формат записи" />
             <ListBox Classes="formats" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat, Mode=TwoWay}" IsEnabled="{Binding IsIdle}"
                      AutomationProperties.Name="Формат записи">
               <ListBox.ItemTemplate>
@@ -151,8 +142,8 @@
               </StackPanel>
             </Border>
 
-            <TextBlock Classes="caption" Text="ПРОВЕРКА ЗАПИСИ" Margin="0,8,0,0" />
-            <Border Classes="card" CornerRadius="12" BoxShadow="0 3 7 0 #16000000">
+            <TextBlock Classes="caption" Text="Проверка записи" Margin="0,8,0,0" />
+            <Border Classes="card" CornerRadius="12">
               <StackPanel Spacing="12">
                 <TextBlock Text="{Binding TestStatus}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">

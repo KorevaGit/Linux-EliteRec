@@ -11,8 +11,8 @@
     <Style Selector="Border.name">
       <Setter Property="Height" Value="42" />
       <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Background" Value="{DynamicResource FieldGradientBrush}" />
-      <Setter Property="BorderBrush" Value="#99D6B35C" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="TextBox.title">
