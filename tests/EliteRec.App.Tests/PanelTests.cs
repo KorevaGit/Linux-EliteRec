@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -216,13 +217,24 @@ public class PanelTests
         var window = new MainWindow(model);
         try
         {
-            window.Show();
             var snapshot = new RecordingSnapshot(RecordingState.Recording, 480000, .25f, .65f, new(0, 0, 0, 0, 0, 0));
+            model.UpdateRecording(snapshot with { State = RecordingState.Preview });
+            window.Show();
+            using var preview = window.CaptureRenderedFrame();
             var startButton = window.FindControl<Button>("StartRecordingButton")!;
             var stopButton = window.FindControl<Button>("StopRecordingButton")!;
             Assert.True(startButton.IsVisible);
+            Assert.True(startButton.IsEnabled);
             Assert.False(stopButton.IsVisible);
-            AssertRecordButtonColor(startButton, "#C5444D");
+            AssertRecordButtonColor(startButton, "#F8EDD9");
+            Point buttonCenter = startButton.TranslatePoint(new Point(startButton.Bounds.Width / 2, startButton.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(buttonCenter);
+            AssertRecordButtonColor(startButton, "#FFF4E1");
+            window.MouseDown(buttonCenter, MouseButton.Left);
+            AssertRecordButtonColor(startButton, "#A42631");
+            window.MouseMove(new Point(window.ClientSize.Width / 2, window.ClientSize.Height / 2));
+            window.MouseUp(new Point(window.ClientSize.Width / 2, window.ClientSize.Height / 2), MouseButton.Left);
+            AssertRecordButtonColor(startButton, "#F8EDD9");
 
             Conversation(model, RecordingState.Recording);
             Assert.False(startButton.IsVisible);

@@ -40,7 +40,7 @@
       <Setter Property="Padding" Value="18,0" />
       <Setter Property="CornerRadius" Value="30" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -60,16 +60,19 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.drop /template/ Border#Surface">
-      <Setter Property="Background" Value="{DynamicResource RecordReadyBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
     </Style>
     <Style Selector="Button.drop:pointerover /template/ Border#Surface">
-      <Setter Property="Background" Value="{DynamicResource RecordHoverBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
     </Style>
     <Style Selector="Button.drop:pressed /template/ Border#Surface">
       <Setter Property="Background" Value="{DynamicResource RecordPressedBrush}" />
       <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
     </Style>
     <Style Selector="Button.drop:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Button.drop:pressed, Button.drop.hot">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
     <Style Selector="Button.drop.hot /template/ Border#Surface">
       <Setter Property="Background" Value="{DynamicResource RecordActiveBrush}" />
     </Style>
@@ -201,7 +204,7 @@
                   <Button Name="StartRecordingButton" Classes="drop" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanStartRecording}" Click="OnStartRecording"
                           AutomationProperties.Name="{x:Static res:Text.StartRecording}">
                     <StackPanel Orientation="Horizontal" Spacing="9">
-                      <Ellipse Width="13" Height="13" Fill="White" />
+                      <Ellipse Width="13" Height="13" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                       <TextBlock Text="{x:Static res:Text.StartRecording}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>

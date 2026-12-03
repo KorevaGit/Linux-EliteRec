@@ -1,8 +1,4 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <LinearGradientBrush x:Key="RecordReadyBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-    <GradientStop Color="#C5444D" Offset="0" />
-    <GradientStop Color="#AA2B36" Offset="1" />
-  </LinearGradientBrush>
   <LinearGradientBrush x:Key="RecordHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
     <GradientStop Color="#C3424C" Offset="0" />
     <GradientStop Color="#B22C38" Offset="1" />
