@@ -4,7 +4,7 @@
         xmlns:res="using:EliteRec.App.Resources"
         x:Class="EliteRec.App.MainWindow" x:DataType="app:MainPanelModel"
         Title="EliteRec" Width="380" Height="520" MinWidth="320" MinHeight="420"
-        Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" Foreground="#ECE8DF"
+        Background="Transparent" TransparencyLevelHint="Transparent" WindowDecorations="None" Foreground="{DynamicResource RecTextBrush}"
         WindowStartupLocation="CenterScreen" Icon="avares://EliteRec.App/Assets/eliterec.png">
   <!-- Макет 6 «Стеклянная волна» (docs/PLAN.md, «Интерфейс»): слева Вы (L, золотой), справа Система (R, голубой).
        Текста минимум: таймер и плашка, только когда есть что сказать. -->
@@ -21,7 +21,7 @@
     <!-- Устройство — просто текст со значком и шевроном (можно сменить); стрелка шаблона ComboBox не нужна -->
     <Style Selector="ComboBox.chip /template/ ToggleButton#toggle"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="ComboBox.chip:pointerover /template/ Border#border"><Setter Property="Background" Value="Transparent" /></Style>
-    <Style Selector="ComboBox.chip:pointerover"><Setter Property="Foreground" Value="#FFFFFF" /></Style>
+    <Style Selector="ComboBox.chip:pointerover"><Setter Property="Foreground" Value="{DynamicResource RecHoverTextBrush}" /></Style>
     <Style Selector="Border.bar">
       <Setter Property="Margin" Value="2,0" />
       <Setter Property="CornerRadius" Value="6" />
@@ -43,16 +43,16 @@
       <Setter Property="Width" Value="46" />
       <Setter Property="Height" Value="46" />
       <Setter Property="CornerRadius" Value="23" />
-      <Setter Property="Background" Value="#0AFFFFFF" />
-      <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource RecCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RecControlEdgeBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.glass:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#1AFFFFFF" />
-      <Setter Property="BorderBrush" Value="#33FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource RecHoverSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RecHoverEdgeBrush}" />
     </Style>
     <Style Selector="Button.red">
       <Setter Property="Width" Value="68" />
@@ -85,11 +85,11 @@
       </Setter>
     </Style>
     <Style Selector="Button.red:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource RecControlEdgeBrush}" />
     </Style>
     <!-- Точка у таймера: серая до записи, красная мигает в записи (по таймеру окна, не анимацией), жёлтая на паузе -->
-    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="#6D685E" /></Style>
-    <Style Selector="Ellipse.dot.paused"><Setter Property="Fill" Value="#F0D48A" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource RecDetailTextBrush}" /></Style>
+    <Style Selector="Ellipse.dot.paused"><Setter Property="Fill" Value="{DynamicResource RecWarningTextBrush}" /></Style>
     <Style Selector="Ellipse.dot.live"><Setter Property="Fill" Value="#E05A47" /></Style>
     <!-- Кольцо вокруг «Стоп», пока идёт запись. Без анимации: непрерывная перерисовка с частотой экрана
          заметно грузит слабый ПК (A6), а яркая кнопка и мигающая точка и так говорят «пишем». -->
@@ -102,16 +102,16 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="12,8" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Background" Value="#0DFFFFFF" />
-      <Setter Property="BorderBrush" Value="#17FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource RecSubtleSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RecCardEdgeBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.notice TextBlock"><Setter Property="Foreground" Value="#A9A397" /></Style>
+    <Style Selector="Border.notice TextBlock"><Setter Property="Foreground" Value="{DynamicResource RecMutedTextBrush}" /></Style>
     <Style Selector="Border.notice.warning">
-      <Setter Property="Background" Value="#CC2E2717" />
-      <Setter Property="BorderBrush" Value="#6B5626" />
+      <Setter Property="Background" Value="{DynamicResource RecWarningBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RecWarningEdgeBrush}" />
     </Style>
-    <Style Selector="Border.notice.warning TextBlock"><Setter Property="Foreground" Value="#F0D48A" /></Style>
+    <Style Selector="Border.notice.warning TextBlock"><Setter Property="Foreground" Value="{DynamicResource RecWarningTextBrush}" /></Style>
   </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="app:DeviceOption" x:DataType="app:DeviceOption">
@@ -150,20 +150,20 @@
                  Выбор синхронизирует code-behind: новый ItemsSource сбрасывает SelectedItem, и привязка к нему после этого молчит. -->
             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" ClipToBounds="True" ToolTip.Tip="{Binding MicrophoneLabel}">
-                <app:Icon Kind="mic.fill" Foreground="#D6B35C" Width="18" Height="18" VerticalAlignment="Center" />
+                <app:Icon Kind="mic.fill" Foreground="{DynamicResource RecGoldBrush}" Width="18" Height="18" VerticalAlignment="Center" />
                 <ComboBox Grid.Column="1" Name="MicrophoneBox" Classes="chip" HorizontalAlignment="Left" ItemsSource="{Binding Microphones}" SelectionChanged="OnDeviceChosen" IsEnabled="{Binding CanChooseDevices}"
-                          Foreground="#E6D3A3" AutomationProperties.Name="{x:Static res:Text.You}">
+                          Foreground="{DynamicResource RecMicTextBrush}" AutomationProperties.Name="{x:Static res:Text.You}">
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
                       <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="#8C877C" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
+                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource RecCaptionTextBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       </DockPanel>
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>
               </Grid>
-              <Border Grid.Column="1" Height="32" CornerRadius="16" Padding="8,0" Background="#0FFFFFFF" BorderBrush="#17FFFFFF" BorderThickness="1"
+              <Border Grid.Column="1" Height="32" CornerRadius="16" Padding="8,0" Background="{DynamicResource RecPillSurfaceBrush}" BorderBrush="{DynamicResource RecCardEdgeBrush}" BorderThickness="1"
                       BoxShadow="0 6 20 0 #73000000" VerticalAlignment="Center" ToolTip.Tip="{Binding Status}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Ellipse Name="TimerDot" Classes="dot" Classes.live="{Binding IsLive}" Classes.paused="{Binding IsPaused}" Width="8" Height="8" VerticalAlignment="Center" />
@@ -172,25 +172,25 @@
               </Border>
               <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="5" ClipToBounds="True" ToolTip.Tip="{Binding OutputLabel}">
                 <ComboBox Name="OutputBox" Classes="chip" HorizontalAlignment="Right" ItemsSource="{Binding Outputs}" SelectionChanged="OnDeviceChosen" IsEnabled="{Binding CanChooseDevices}"
-                          Foreground="#C4DAF4" AutomationProperties.Name="{x:Static res:Text.SystemAudio}">
+                          Foreground="{DynamicResource RecSystemTextBrush}" AutomationProperties.Name="{x:Static res:Text.SystemAudio}">
                   <ComboBox.SelectionBoxItemTemplate>
                     <DataTemplate x:DataType="app:DeviceOption">
                       <DockPanel>
-                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="#8C877C" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
+                        <app:Icon DockPanel.Dock="Right" Kind="chevron.down" Foreground="{DynamicResource RecCaptionTextBrush}" Width="13" Height="13" Margin="2,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Chip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       </DockPanel>
                     </DataTemplate>
                   </ComboBox.SelectionBoxItemTemplate>
                 </ComboBox>
-                <app:Icon Grid.Column="1" Kind="speaker.wave.2" Foreground="#7FB0E8" Width="18" Height="18" VerticalAlignment="Center" />
+                <app:Icon Grid.Column="1" Kind="speaker.wave.2" Foreground="{DynamicResource RecBlueBrush}" Width="18" Height="18" VerticalAlignment="Center" />
               </Grid>
             </Grid>
 
             <!-- Незавершённая запись после сбоя -->
-            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="#CC2E2717" BorderBrush="#6B5626" BorderThickness="1" CornerRadius="14" Padding="12"
+            <Border Grid.Row="1" IsVisible="{Binding HasRecovery}" Background="{DynamicResource RecWarningBackgroundBrush}" BorderBrush="{DynamicResource RecWarningEdgeBrush}" BorderThickness="1" CornerRadius="14" Padding="12"
                     BoxShadow="0 10 28 0 #8C000000">
               <StackPanel Spacing="8">
-                <TextBlock Text="{Binding RecoveryText}" Foreground="#F0D48A" TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Text="{Binding RecoveryText}" Foreground="{DynamicResource RecWarningTextBrush}" TextWrapping="Wrap" FontSize="12" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                   <Button Content="{x:Static res:Text.Recover}" Click="OnRecoverRecording" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="18" />
                   <Button Grid.Column="1" Content="{x:Static res:Text.Discard}" Click="OnDiscardRecording" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="18" />
@@ -253,18 +253,18 @@
             </Border>
 
             <!-- Стеклянная капсула: до записи — настройки | запись | папка; в записи — пауза | стоп | папка -->
-            <Border Grid.Row="4" HorizontalAlignment="Center" CornerRadius="44" Padding="18,10" Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1"
+            <Border Grid.Row="4" HorizontalAlignment="Center" CornerRadius="44" Padding="18,10" Background="{DynamicResource RecSubtleSurfaceBrush}" BorderBrush="{DynamicResource RecTrackSurfaceBrush}" BorderThickness="1"
                     BoxShadow="0 14 36 0 #99000000">
               <StackPanel Orientation="Horizontal" Spacing="22">
                 <Button Name="SettingsButton" Classes="glass" IsVisible="{Binding ShowStart}" IsEnabled="{Binding CanChooseDevices}" Click="OnOpenSettings"
                         ToolTip.Tip="{x:Static res:Text.Settings}" AutomationProperties.Name="{x:Static res:Text.Settings}">
-                  <app:Icon Kind="gearshape" Foreground="#ECE8DF" Width="20" Height="20" />
+                  <app:Icon Kind="gearshape" Foreground="{DynamicResource RecTextBrush}" Width="20" Height="20" />
                 </Button>
                 <Button Classes="glass" IsVisible="{Binding IsRecording}" IsEnabled="{Binding CanPauseRecording}" Click="OnPauseRecording"
                         ToolTip.Tip="{Binding PauseLabel}" AutomationProperties.Name="{Binding PauseLabel}">
                   <Panel>
-                    <app:Icon Kind="pause.fill" Foreground="#ECE8DF" Width="20" Height="20" IsVisible="{Binding !IsPaused}" />
-                    <app:Icon Kind="play.fill" Foreground="#F0D48A" Width="20" Height="20" IsVisible="{Binding IsPaused}" />
+                    <app:Icon Kind="pause.fill" Foreground="{DynamicResource RecTextBrush}" Width="20" Height="20" IsVisible="{Binding !IsPaused}" />
+                    <app:Icon Kind="play.fill" Foreground="{DynamicResource RecWarningTextBrush}" Width="20" Height="20" IsVisible="{Binding IsPaused}" />
                   </Panel>
                 </Button>
 
@@ -285,7 +285,7 @@
                 </Panel>
 
                 <Button Classes="glass" Click="OnOpenFolder" ToolTip.Tip="{x:Static res:Text.OpenFolder}" AutomationProperties.Name="{x:Static res:Text.OpenFolder}">
-                  <app:Icon Kind="folder" Foreground="#ECE8DF" Width="20" Height="20" />
+                  <app:Icon Kind="folder" Foreground="{DynamicResource RecTextBrush}" Width="20" Height="20" />
                 </Button>
               </StackPanel>
             </Border>

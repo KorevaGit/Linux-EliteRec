@@ -34,6 +34,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
 
     public const double MinVolume = .25, MaxVolume = 2;
     private bool _saveMono;
+    public bool LightTheme { get; set; }
 
     /// <summary>Кроме стерео-файла писать и общий моно-файл (громкости сторон — только для него).</summary>
     public bool SaveMono

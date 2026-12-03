@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -48,6 +49,7 @@ public partial class MainWindow : Window
 
     public MainWindow() : this(CreateModel())
     {
+        ApplyTheme();
         Model.SelectionChanged += () => _ = RefreshPreviewAsync();
         _watch = new PulseDeviceWatch((snapshot, changes) => Dispatcher.UIThread.Post(() =>
         {
@@ -296,17 +298,24 @@ public partial class MainWindow : Window
         if (started) await Desktop.NotifyAsync(Text.Get("RecordingStartedTitle"), Text.Get("RecordingStartedBody"), IconFile());
     }
 
+    private void ApplyTheme()
+    {
+        if (Avalonia.Application.Current is { } app)
+            app.RequestedThemeVariant = Model.Preferences.LightTheme ? ThemeVariant.Light : ThemeVariant.Dark;
+    }
+
     private async void OnOpenSettings(object? sender, RoutedEventArgs e)
     {
         var preferences = Model.Preferences;
         var settings = new SettingsModel(Model.Format, Model.CanStartRecording, preferences.Folder, DefaultRecordingsFolder(),
-            preferences.MicrophoneVolume, preferences.SystemVolume) { SaveMono = preferences.SaveMono };
+            preferences.MicrophoneVolume, preferences.SystemVolume) { SaveMono = preferences.SaveMono, LightTheme = preferences.LightTheme };
         string folder = Path.Combine(Path.GetTempPath(), "EliteRec-check-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
             if (await new SettingsWindow(settings, s => RunSelfTestAsync(s, folder)).ShowDialog<bool>(this))
             {
-                Model.ApplySettings(settings.SelectedFormat.Value, settings.Folder, settings.SaveMono, settings.MicrophoneVolume, settings.SystemVolume);
+                Model.ApplySettings(settings.SelectedFormat.Value, settings.Folder, settings.SaveMono, settings.MicrophoneVolume, settings.SystemVolume, settings.LightTheme);
+                ApplyTheme();
                 FindIncompleteRecordings(); // в новой папке могут быть свои незавершённые записи
             }
         }

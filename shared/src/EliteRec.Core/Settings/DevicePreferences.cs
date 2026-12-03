@@ -8,7 +8,7 @@ namespace EliteRec.Core.Settings;
 // SaveMono — кроме стерео (L — микрофон, R — система) писать и общий моно-файл; по умолчанию нет.
 // MicrophoneVolume / SystemVolume — громкости сторон в общем моно-файле, 1 — как есть.
 public sealed record DevicePreferences(string? MicrophoneId = null, string? OutputId = null, string Format = "mp3",
-    string? Folder = null, double MicrophoneVolume = 1, double SystemVolume = 1, bool SaveMono = false);
+    string? Folder = null, double MicrophoneVolume = 1, double SystemVolume = 1, bool SaveMono = false, bool LightTheme = false);
 
 public sealed class DevicePreferencesStore(string path)
 {
