@@ -3,7 +3,7 @@ using Tmds.DBus.Protocol;
 namespace EliteRec.App;
 
 /// <summary>Значок трея — перенос Shell/StatusNotifierIcon EliteSIP: XApp на Cinnamon, StatusNotifierItem в остальных панелях. Меню рисуем сами (TrayMenuWindow), DBusMenu нет.</summary>
-internal sealed partial class StatusNotifierIcon : IPathMethodHandler, IDisposable
+internal sealed partial class StatusNotifierIcon : IPathMethodHandler, ITrayIcon
 {
     private const string Interface = "org.kde.StatusNotifierItem";
     private const string Watcher = "org.kde.StatusNotifierWatcher";
@@ -28,7 +28,7 @@ internal sealed partial class StatusNotifierIcon : IPathMethodHandler, IDisposab
     internal StatusNotifierIcon(Action activate, Action<int,int> menu, Action<string> log)
     { _activate=activate; _menu=menu; _log=log; }
 
-    internal async Task StartAsync()
+    public async Task StartAsync()
     {
         try
         {
@@ -79,7 +79,7 @@ internal sealed partial class StatusNotifierIcon : IPathMethodHandler, IDisposab
         w.WriteMethodCallHeader(Watcher,"/StatusNotifierWatcher",Watcher,"RegisterStatusNotifierItem","s",MessageFlags.None);
         w.WriteString(ServiceName);return w.CreateMessage();
     }
-    internal void Update(string title, int size, byte[] pixels)
+    public void Update(string title, int size, byte[] pixels)
     {
         _snapshot=new(title,size,pixels);
         if (!_connected || _disposed) { return; }

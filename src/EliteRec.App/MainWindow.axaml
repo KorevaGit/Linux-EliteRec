@@ -127,7 +127,7 @@
                       Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1" CornerRadius="8">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Ellipse Name="TimerDot" Classes="dot" Classes.live="{Binding IsLive}" Classes.paused="{Binding IsPaused}" Width="8" Height="8" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding TimerLabel}" FontFamily="monospace" FontSize="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding TimerLabel}" FontFamily="monospace, Consolas" FontSize="13" VerticalAlignment="Center" />
                 </StackPanel>
               </Border>
               <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="5" ClipToBounds="True" ToolTip.Tip="{Binding OutputLabel}">

@@ -6,7 +6,8 @@ namespace EliteRec.Encoding.Native;
 // *_ctl — variadic; на x86-64 SysV целые и указатели передаются как обычные аргументы.
 internal static unsafe partial class Opus
 {
-    private const string Library = "libopus.so.0";
+    private const string Library = CodecLibraries.Opus;
+    static Opus() => CodecLibraries.Register();
     internal const int ApplicationVoip = 2048;
     internal const int SetBitrateRequest = 4002;
     internal const int GetLookaheadRequest = 4027;

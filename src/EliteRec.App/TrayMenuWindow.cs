@@ -20,7 +20,7 @@ internal sealed class TrayMenuWindow : Window
     private readonly MainPanelModel _model;
     private readonly Ellipse _dot = new() { Width = 8, Height = 8, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _status = new() { FontSize = 12, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _timer = new() { FontFamily = new FontFamily("monospace"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _timer = new() { FontFamily = new FontFamily("monospace, Consolas"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _start, _pause, _stop;
     private readonly Icon _pauseIcon;
     private readonly TextBlock _pauseText;

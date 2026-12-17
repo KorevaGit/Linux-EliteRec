@@ -19,7 +19,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="FontFamily" Value="monospace" />
+      <Setter Property="FontFamily" Value="monospace, Consolas" />
       <Setter Property="FontSize" Value="13" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -39,9 +39,9 @@
           <!-- Имя файла как есть, дальше — поле, куда дописать название: видно, что именно получится -->
           <Border Classes="name">
             <Grid ColumnDefinitions="Auto,*,Auto">
-              <TextBlock Name="StampText" FontFamily="monospace" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+              <TextBlock Name="StampText" FontFamily="monospace, Consolas" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
               <TextBox Grid.Column="1" Name="TitleBox" Classes="title" MaxLength="80" AutomationProperties.Name="{x:Static res:Text.TitleCaption}" />
-              <TextBlock Grid.Column="2" Name="ExtensionText" FontFamily="monospace" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <TextBlock Grid.Column="2" Name="ExtensionText" FontFamily="monospace, Consolas" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
             </Grid>
           </Border>
           <Button Name="SaveButton" Classes="pill primary" Content="{x:Static res:Text.TitleSave}" IsDefault="True" Click="OnSave" HorizontalAlignment="Center" />

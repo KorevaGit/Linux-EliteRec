@@ -14,6 +14,13 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
+    /// <summary>Выход по просьбе извне (Windows: «EliteRec.exe --quit») — то же, что «Выход» в меню значка.</summary>
+    public static void RequestQuit() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow window })
+            window.Quit();
+    });
+
     /// <summary>Второй запуск попросил показать окно (см. <see cref="SingleInstance"/>).</summary>
     public static void ShowMainWindow()
     {

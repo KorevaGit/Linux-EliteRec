@@ -2,6 +2,12 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Windows: значок exe и манифест (версии ОС, DPI по мониторам, длинные пути); на Linux оба не используются -->
+    <ApplicationIcon>Assets/eliterec.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>EliteRec</Product>
+    <Company>EliteSIP</Company>
+    <AssemblyTitle>EliteRec</AssemblyTitle>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.3" />
@@ -12,8 +18,9 @@
     <ProjectReference Include="../../shared/src/EliteRec.Core/EliteRec.Core.csproj" />
     <ProjectReference Include="../../shared/src/EliteRec.Encoding/EliteRec.Encoding.csproj" />
     <ProjectReference Include="../EliteRec.Audio.Pulse/EliteRec.Audio.Pulse.csproj" />
+    <ProjectReference Include="../EliteRec.Audio.Wasapi/EliteRec.Audio.Wasapi.csproj" />
     <ProjectReference Include="../../shared/src/EliteRec.Updates/EliteRec.Updates.csproj" />
-    <AvaloniaResource Include="Assets/**" />
+    <AvaloniaResource Include="Assets/**" Exclude="Assets/*.ico" />
     <!-- Значки EliteSIP: исходный комплект WPF разбирается при запуске (Theme/IconLibrary). -->
     <EmbeddedResource Include="Theme/Icons.xaml" LogicalName="EliteRec.App.Icons.xaml" />
     <EmbeddedResource Include="Theme/Icons.Settings.xaml" LogicalName="EliteRec.App.Icons.Settings.xaml" />

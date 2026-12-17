@@ -7,7 +7,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.Styling;
 using EliteRec.App.Resources;
-using EliteRec.Audio.Pulse;
 using EliteRec.Core.Audio;
 using EliteRec.Core.Recording;
 using EliteRec.Core.Settings;
@@ -18,7 +17,7 @@ namespace EliteRec.App;
 
 public partial class MainWindow : Window
 {
-    private PulseDeviceWatch? _watch;
+    private IAsyncDisposable? _watch;
     private IRecordingSession? _session;
     private CancellationTokenSource? _previewCancellation;
     private readonly SemaphoreSlim _previewGate = new(1, 1);
@@ -52,6 +51,39 @@ public partial class MainWindow : Window
             finally { _updates.EndRecording(); Environment.Exit(0); }
         });
     }
+    /// <summary>
+    /// Windows завершает сеанс (или установщик закрывает программу для обновления): идущая запись дописывается
+    /// штатно прямо здесь — после ответа на запрос система процесс уже не ждёт.
+    /// </summary>
+    private void OnShutdownRequested(object? sender, Avalonia.Controls.ApplicationLifetimes.ShutdownRequestedEventArgs e)
+    {
+        if (_allowClose) return;
+        _closing = true; _meterTimer.Stop(); _previewCancellation?.Cancel();
+        try { if (_session is { } session) Task.Run(() => session.DisposeAsync().AsTask()).Wait(TimeSpan.FromSeconds(10)); }
+        catch (Exception ex) { Console.Error.WriteLine("Завершение записи при выходе: " + ex.Message); }
+        _updates.EndRecording();
+        Platform.Current.KeepAwake(false);
+        _tray?.Dispose(); _tray = null;
+        _allowClose = true; // окно больше не прячется в трей — закрывается вместе с приложением
+    }
+
+    private DateTime _reviveRetry;
+
+    /// <summary>
+    /// Предпрослушивание потеряло источник без события об устройствах (компьютер спал, служба звука
+    /// перезапустилась): сессия открывается заново, иначе индикатор молчал бы до перезапуска программы.
+    /// </summary>
+    private void ReviveLostPreview()
+    {
+        if (_busy || Model.IsRecording || !Model.Animate || _session?.Snapshot is not { } snapshot || DateTime.UtcNow < _reviveRetry) return;
+        bool lost = snapshot.State == RecordingState.Faulted
+            || (snapshot.State == RecordingState.Preview && (snapshot.MicrophoneSource is null || snapshot.SystemSource is null));
+        if (!lost) return;
+        _reviveRetry = DateTime.UtcNow.AddSeconds(3);
+        _route = default;
+        _ = UnobservedAsync(RefreshPreviewAsync());
+    }
+
     private const double SilenceLimit = 3;
     private MainPanelModel Model => (MainPanelModel)DataContext!;
 
@@ -59,7 +91,7 @@ public partial class MainWindow : Window
     {
         ApplyTheme();
         Model.SelectionChanged += () => _ = UnobservedAsync(RefreshPreviewAsync());
-        _watch = new PulseDeviceWatch((snapshot, changes) => Dispatcher.UIThread.Post(() =>
+        _watch = Platform.Current.WatchDevices((snapshot, changes) => Dispatcher.UIThread.Post(() =>
         {
             if (_closing) return;
             _devices = snapshot;
@@ -81,6 +113,8 @@ public partial class MainWindow : Window
             TimerDot.Opacity = Model.IsLive && ++_blink / 16 % 2 == 1 ? .3 : 1;
             if (!Model.Animate && !Model.IsRecording) PaceTimer(); // запись кончилась, окно спрятано
             if (!Model.IsRecording && !_busy) _updates.EndRecording(); // «Стоп», сбой — обновлению больше не мешаем
+            Platform.Current.KeepAwake(Model.IsRecording);
+            ReviveLostPreview();
             Model.ExpireSaved(DateTime.UtcNow);
             // Пропало устройство — «Системный». Первые 15 с — нет: EliteMic создаёт свой микрофон после входа.
             if (_started.Elapsed > TimeSpan.FromSeconds(15)) Model.ForgetMissingDevices();
@@ -88,9 +122,20 @@ public partial class MainWindow : Window
         };
         _meterTimer.Start();
         Closing += OnClosing;
+        // Главное окно закрыто — программа выходит. Сама она этого не сделает: окно названия записи
+        // создано заранее и остаётся спрятанным, а приложение живёт до закрытия последнего окна.
+        Closed += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            try { (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(); }
+            catch (InvalidOperationException) { /* завершение уже идёт */ }
+        });
         // Выход из сеанса или выключение: идущая запись дописывается штатно (как «Стоп», без названия),
         // а не остаётся частями для восстановления. Без окна — X-сервер к этому моменту может уже уйти.
         _terminate = [PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnTerminate), PosixSignalRegistration.Create(PosixSignal.SIGHUP, OnTerminate)];
+        // Windows сигналов не шлёт: выход из сеанса, выключение и закрытие установщиком приходят запросом завершения.
+        if (OperatingSystem.IsWindows() && Avalonia.Application.Current?.ApplicationLifetime
+                is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime lifetime)
+            lifetime.ShutdownRequested += OnShutdownRequested;
         PropertyChanged += (_, e) =>
         {
             if (e.Property != IsVisibleProperty && e.Property != WindowStateProperty) return;
@@ -139,7 +184,10 @@ public partial class MainWindow : Window
     // Трей — только если панель его покажет (как в EliteSIP): иначе спрятанное окно не вернуть.
     private async Task StartTrayAsync()
     {
-        bool trayHost = await Desktop.TrayHostAvailableAsync();
+        // Не раньше, чем приложение покажет главное окно: Windows отвечает про трей сразу, и окно, спрятанное
+        // ещё в конструкторе, показалось бы следом.
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        bool trayHost = await Platform.Current.TrayAvailableAsync();
         // Автозапуск: окно спрятано в трей; трея нет — окно свёрнуто в панель задач, а не закрыто.
         if (Program.StartInTray)
         {
@@ -154,8 +202,11 @@ public partial class MainWindow : Window
             stop: () => OnStopRecording(null, new RoutedEventArgs()),
             show: ShowFromTray,
             folder: () => OnOpenFolder(null, new RoutedEventArgs()),
-            quit: () => { _quitting = true; Close(); });
+            quit: Quit);
     }
+
+    /// <summary>Выход из программы (а не «спрятать в трей»): идущая запись дописывается в OnClosing.</summary>
+    internal void Quit() { _quitting = true; Close(); }
 
     // В трее до записи захват закрыт (экономия на слабом ПК) — сначала открыть его, потом писать.
     private async void StartFromTrayAsync()
@@ -166,6 +217,7 @@ public partial class MainWindow : Window
 
     internal void ShowFromTray()
     {
+        if (_allowClose) return; // окно уже закрыто (выход идёт) — второй запуск опоздал
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
@@ -235,7 +287,7 @@ public partial class MainWindow : Window
             Model.UpdateRecording(null, busy: true);
             Model.SetRoute(desired);
             if (desired.MicrophoneSource is not { } microphone || desired.SystemSource is not { } system) return;
-            var session = await PulseRecordingSession.OpenAsync(microphone, system, cancellation.Token);
+            var session = await Platform.Current.OpenSessionAsync(microphone, system, cancellation.Token);
             if (_closing || generation != _generation) { await session.DisposeAsync(); return; }
             _session = session; _route = route;
             Model.SetCommandError(null);
@@ -371,7 +423,7 @@ public partial class MainWindow : Window
         if (!started) _updates.EndRecording();
         PaceTimer();
         // План: «При старте записи — „Идёт запись — предупредите клиента“».
-        if (started) await Desktop.NotifyAsync(Text.Get("RecordingStartedTitle"), Text.Get("RecordingStartedBody"), IconFile());
+        if (started) await Platform.Current.NotifyAsync(Text.Get("RecordingStartedTitle"), Text.Get("RecordingStartedBody"));
     }
 
     private void ApplyTheme()
@@ -461,32 +513,10 @@ public partial class MainWindow : Window
         try
         {
             Directory.CreateDirectory(folder);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open", [folder]) { UseShellExecute = false })?.Dispose();
+            Platform.Current.OpenFolder(folder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         { ShowError(ex.Message); }
-    }
-
-    /// <summary>Иконка для уведомлений: путь к файлу (avares:// сервер уведомлений не прочтёт), раз в кэш.</summary>
-    private static string? IconFile()
-    {
-        // Из пакета значок стоит в теме — уведомлениям хватает имени.
-        if (File.Exists("/usr/share/icons/hicolor/256x256/apps/eliterec.png")) return "eliterec";
-        try
-        {
-            string cache = Environment.GetEnvironmentVariable("XDG_CACHE_HOME") is { Length: > 0 } c && Path.IsPathRooted(c)
-                ? c : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
-            string path = Path.Combine(cache, "EliteRec", "eliterec.png");
-            if (!File.Exists(path))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                using var source = Avalonia.Platform.AssetLoader.Open(new Uri("avares://EliteRec.App/Assets/eliterec.png"));
-                using var target = File.Create(path);
-                source.CopyTo(target);
-            }
-            return path;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     private string RecordingsFolder() => Model.Preferences.Folder ?? DefaultRecordingsFolder();
@@ -561,7 +591,7 @@ public partial class MainWindow : Window
         try { files = RecordingNames.AddTitle(files, title); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError(ex.Message); }
         Model.SetSaved(files);
-        if (Model.Preferences.OpenFolderOnFinish && !await Desktop.ShowFilesAsync(files.All))
+        if (Model.Preferences.OpenFolderOnFinish && !await Platform.Current.ShowFilesAsync(files.All))
             OpenFolder(Path.GetDirectoryName(files.StereoPath)!);
     }
 
@@ -597,7 +627,7 @@ public partial class MainWindow : Window
             if (!_toldAboutTray)
             {
                 _toldAboutTray = true;
-                await Desktop.NotifyAsync(Text.Get("HiddenToTrayTitle"), Text.Get("HiddenToTrayBody"), IconFile());
+                await Platform.Current.NotifyAsync(Text.Get("HiddenToTrayTitle"), Text.Get("HiddenToTrayBody"));
             }
             return;
         }
@@ -610,14 +640,12 @@ public partial class MainWindow : Window
             finally { if (_watch is not null) await _watch.DisposeAsync(); }
         }
         catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
-        finally { _previewGate.Release(); _tray?.Dispose(); _tray = null; _updates.EndRecording(); _allowClose = true; Close(); }
+        finally { _previewGate.Release(); _tray?.Dispose(); _tray = null; _updates.EndRecording(); Platform.Current.KeepAwake(false); _allowClose = true; Close(); }
     }
 
     private static MainPanelModel CreateModel()
     {
-        string basePath = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } config && Path.IsPathRooted(config)
-            ? config : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
-        var store = new DevicePreferencesStore(Path.Combine(basePath, "EliteRec", "devices.json"));
+        var store = new DevicePreferencesStore(Path.Combine(Platform.Current.SettingsDirectory, "devices.json"));
         DevicePreferences preferences = new();
         string? error = null;
         bool canSave = true;

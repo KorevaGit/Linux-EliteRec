@@ -8,6 +8,7 @@
   <Folder Name="/src/">
     <Project Path="src/EliteRec.App/EliteRec.App.csproj" />
     <Project Path="src/EliteRec.Audio.Pulse/EliteRec.Audio.Pulse.csproj" />
+    <Project Path="src/EliteRec.Audio.Wasapi/EliteRec.Audio.Wasapi.csproj" />
     <Project Path="src/EliteRec.Updater/EliteRec.Updater.csproj" />
   </Folder>
   <Folder Name="/tests/">

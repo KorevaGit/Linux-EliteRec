@@ -27,6 +27,18 @@ jobs:
       - run: /usr/share/dotnet/dotnet build EliteRec.Linux.slnx -c Release
       - run: /usr/share/dotnet/dotnet test EliteRec.Linux.slnx -c Release --no-build
 
+  # Windows 10/11: общий код, WASAPI-слой и кодеки из packaging/windows/codecs. Звуковых устройств
+  # на сборочной машине нет — запись на живом оборудовании проверяется tools/EliteRec.WindowsProbe.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build EliteRec.Windows.slnx -c Release
+      - run: dotnet test EliteRec.Windows.slnx -c Release --no-build
+
   # R6: пакет .deb — собирается на основе Mint 22 и ставится через apt на чистые
   # Debian 13 и Ubuntu 24.04: зависимости находятся, кодеки работают (--check-codecs).
   package:

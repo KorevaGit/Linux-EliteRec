@@ -23,7 +23,13 @@ public partial class TitleWindow : Window
         Prepare(fileName);
         Opened += (_, _) => TitleBox.Focus();
         // Крестик и Alt+F4 — то же, что «Сохранить имя» с пустым полем: запись уже на диске.
-        Closing += (_, e) => { Complete(null); e.Cancel = true; Hide(); };
+        Closing += (_, e) =>
+        {
+            Complete(null);
+            // Выход из сеанса Windows закрывает все окна: отказ здесь задержал бы выключение компьютера.
+            if (e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
+            e.Cancel = true; Hide();
+        };
     }
 
     /// <summary>Заполнить окно под новую запись. Переиспользуемое окно показывает его многократно.</summary>

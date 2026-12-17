@@ -1,5 +1,4 @@
 using Avalonia;
-using EliteRec.Audio.Pulse;
 using System.Text.Json;
 
 namespace EliteRec.App;
@@ -9,19 +8,24 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Windows: у оконной программы нет консоли — диагностика печатает в консоль родителя, ошибки идут в журнал.
+        if (OperatingSystem.IsWindows())
+            WindowsPlatform.AttachOutput(diagnostic: args.Any(a => a is "--devices" or "--watch-devices" or "--check-codecs" or "--quit"));
         // Диагностический вход для приёмки R1 без графической сессии и pactl.
         if (args.Contains("--devices", StringComparer.Ordinal))
         {
-            var snapshot = new PulseDeviceCatalog().ReadSnapshot();
+            // Не на STA-потоке Main: перечисление MMDevice на Windows ждёт обычный поток.
+            var snapshot = Task.Run(() => Platform.Current.Catalog.ReadSnapshot()).GetAwaiter().GetResult();
             Console.WriteLine(JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true }));
             return snapshot.ServerAvailable ? 0 : 2;
         }
         if (args.Contains("--watch-devices", StringComparer.Ordinal)) return WatchDevices();
         if (args.Contains("--check-codecs", StringComparer.Ordinal)) return CheckCodecs();
+        if (OperatingSystem.IsWindows() && args.Contains("--quit", StringComparer.Ordinal)) { WindowsPlatform.RequestQuit(); return 0; }
         // Автозапуск при входе в систему (пакет: /etc/xdg/autostart): сразу в трей, без окна.
         StartInTray = args.Contains("--tray", StringComparer.Ordinal);
         // Уже запущен (ярлык при работающем автозапуске) — показать его окно и выйти.
-        if (!SingleInstance.ClaimAsync(() => Avalonia.Threading.Dispatcher.UIThread.Post(App.ShowMainWindow)).GetAwaiter().GetResult())
+        if (!Platform.Current.ClaimSingleInstance(() => Avalonia.Threading.Dispatcher.UIThread.Post(App.ShowMainWindow)))
             return 0;
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
@@ -30,7 +34,7 @@ internal static class Program
 
     /// <summary>
     /// Диагностика установки: секунда тишины в каждом формате во временную папку. Проверяет, что
-    /// системные кодеки (libmp3lame, libFLAC, libopus) найдены и работают; код 0 — все форматы пишутся.
+    /// кодеки (libmp3lame, libFLAC, libopus; на Windows — DLL рядом с программой) найдены и работают; код 0 — все форматы пишутся.
     /// </summary>
     private static int CheckCodecs()
     {
@@ -65,7 +69,8 @@ internal static class Program
         using var stopped = new ManualResetEventSlim();
         ConsoleCancelEventHandler handler = (_, e) => { e.Cancel = true; stopped.Set(); };
         Console.CancelKeyPress += handler;
-        var watch = new PulseDeviceWatch((snapshot, changes) => Console.WriteLine(JsonSerializer.Serialize(new { Snapshot = snapshot, Changes = changes })));
+        var watch = Platform.Current.WatchDevices((snapshot, changes) => Console.WriteLine(JsonSerializer.Serialize(new { Snapshot = snapshot, Changes = changes })),
+            ex => Console.Error.WriteLine(ex.Message));
         try { stopped.Wait(); }
         finally
         {

@@ -4,4 +4,8 @@
     <ProjectReference Include="../EliteRec.Core/EliteRec.Core.csproj" />
     <InternalsVisibleTo Include="EliteRec.Core.Tests" />
   </ItemGroup>
+  <!-- Windows: кодеки едут рядом с программой (packaging/windows/codecs/README.md); на Linux они системные. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))">
+    <Content Include="../../../packaging/windows/codecs/win-x64/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -18,7 +18,7 @@ internal sealed partial class StatusNotifierIcon
     private volatile bool _menuOpen;
     private int _iconSize=24;
     internal bool UsesDesktopMonitor => _useXApp;
-    internal void SetMenuOpen(bool value)
+    public void SetMenuOpen(bool value)
     { _menuOpen=value;if(_useXApp&&_connected&&!_disposed) { SignalXAppProperties(); } }
     private async Task RefreshMonitorAsync()
     {

@@ -37,6 +37,17 @@ dotnet tools/EliteRec.Probe/bin/Release/net10.0/EliteRec.Probe.dll help
 `pulseaudio-utils` (для диагностического каталога и smoke-скрипта).
 Продуктовый каталог устройств работает напрямую с libpulse и не требует pactl.
 
+## Windows
+
+Та же программа для Windows 10/11 (x64): микрофон и loopback выбранного вывода через WASAPI.
+Устройство, решения и проверки — [docs/WINDOWS.md](docs/WINDOWS.md).
+
+```powershell
+dotnet build EliteRec.Windows.slnx -c Release
+dotnet test EliteRec.Windows.slnx -c Release --no-build
+.\packaging\windows\build.ps1 -Version 0.1.8   # artifacts\windows\EliteRec-0.1.8.exe (нужен Inno Setup 6)
+```
+
 ## Установка
 
 Пакет собирается `packaging/build-deb.sh --version 0.1.0` (или берётся из

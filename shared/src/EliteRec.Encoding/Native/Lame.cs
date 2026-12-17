@@ -5,7 +5,8 @@ namespace EliteRec.Encoding.Native;
 // Сигнатуры: lameproject/lame include/lame.h (ссылки в docs/R0-RISKS.md).
 internal static unsafe partial class Lame
 {
-    private const string Library = "libmp3lame.so.0";
+    private const string Library = CodecLibraries.Lame;
+    static Lame() => CodecLibraries.Register();
     [LibraryImport(Library, EntryPoint = "lame_init")]
     internal static partial nint Init();
     [LibraryImport(Library, EntryPoint = "lame_close")]

@@ -8,7 +8,7 @@ namespace EliteRec.App;
 
 /// <summary>
 /// Значок в трее: серый — не пишем, красный — запись, жёлтый — пауза или предупреждение. Свой транспорт
-/// (<see cref="StatusNotifierIcon"/>, как в EliteSIP): левый щелчок — окно, правый — меню в стиле окна
+/// (Linux — <see cref="StatusNotifierIcon"/>, Windows — <see cref="WindowsTrayIcon"/>, как в EliteSIP): левый щелчок — окно, правый — меню в стиле окна
 /// (<see cref="TrayMenuWindow"/>); системное меню панели (DBusMenu) не выглядит как EliteRec.
 /// </summary>
 public sealed class Tray : IDisposable
@@ -16,7 +16,7 @@ public sealed class Tray : IDisposable
     public enum Look { Idle, Recording, Attention }
 
     private readonly MainPanelModel _model;
-    private readonly StatusNotifierIcon _icon;
+    private readonly ITrayIcon _icon;
     private readonly TrayMenuWindow _menu;
     private readonly Dictionary<Look, byte[]> _pixels;
     private Look? _look;
@@ -28,7 +28,7 @@ public sealed class Tray : IDisposable
         _model = model;
         _pixels = Enum.GetValues<Look>().ToDictionary(look => look, look => Pixels($"avares://EliteRec.App/Assets/tray-{look.ToString().ToLowerInvariant()}.png"));
         _menu = new TrayMenuWindow(model, start, pause, stop, show, folder, quit);
-        _icon = new StatusNotifierIcon(
+        _icon = Platform.Current.CreateTrayIcon(
             () => Dispatcher.UIThread.Post(() => { if (!_disposed) { _menu.Hide(); show(); } }),
             (x, y) => Dispatcher.UIThread.Post(() =>
             {

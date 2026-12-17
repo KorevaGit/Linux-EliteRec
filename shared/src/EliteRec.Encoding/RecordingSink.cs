@@ -51,6 +51,21 @@ public sealed class RecordingSink : IRecordingSink
         file.Flush(flushToDisk: true);
     }
 
+    /// <summary>
+    /// Незавершённая часть не должна попадаться менеджеру на глаза. На Linux её прячет точка в имени;
+    /// проводник Windows точку не понимает — там части ставится атрибут «скрытый», а готовому файлу он снимается.
+    /// </summary>
+    internal static void SetHidden(string path, bool hidden)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            var attributes = File.GetAttributes(path);
+            File.SetAttributes(path, hidden ? attributes | FileAttributes.Hidden : attributes & ~FileAttributes.Hidden);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* вид в проводнике не важнее записи */ }
+    }
+
     internal static string PartPath(string folder, string name, string extension) =>
         Path.Combine(folder, "." + name + extension + PartFormat.PartSuffix);
 
@@ -87,6 +102,7 @@ public sealed class RecordingSink : IRecordingSink
         {
             _partPath = partPath; _finalPath = finalPath;
             _file = new FileStream(partPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read);
+            SetHidden(partPath, true);
             try { _encoder = PartFormat.Create(format, stereo, _file); }
             catch { _file.Dispose(); File.Delete(partPath); throw; }
         }
@@ -108,6 +124,7 @@ public sealed class RecordingSink : IRecordingSink
             }
             finally { _encoder.Dispose(); _file.Dispose(); }
             File.Move(_partPath, _finalPath, overwrite: false);
+            SetHidden(_finalPath, false);
         }
 
         internal void Abandon()

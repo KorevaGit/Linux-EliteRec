@@ -54,6 +54,7 @@ public static class RecordingRecovery
             }
             string target = Unique(Path.Combine(recording.Folder, recording.Name + suffix), extension);
             File.Move(part, target, overwrite: false);
+            RecordingSink.SetHidden(target, false);
             saved.Add(target);
         }
         return saved;

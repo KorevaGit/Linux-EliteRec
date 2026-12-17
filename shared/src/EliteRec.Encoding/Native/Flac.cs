@@ -5,19 +5,10 @@ namespace EliteRec.Encoding.Native;
 // Сигнатуры: xiph/flac include/FLAC/stream_encoder.h.
 internal static unsafe partial class Flac
 {
-    private const string Library = "libFLAC";
-    // Soname различается: Debian 13 — libFLAC.so.14, Ubuntu 24.04 — libFLAC.so.12.
-    private static readonly string[] Candidates = ["libFLAC.so.14", "libFLAC.so.12", "libFLAC.so.8", "libFLAC.so"];
+    private const string Library = CodecLibraries.Flac;
 
     // Явный статический конструктор срабатывает до первого вызова libFLAC.
-    static Flac() =>
-        NativeLibrary.SetDllImportResolver(typeof(Flac).Assembly, (name, assembly, path) =>
-        {
-            if (name != Library) return 0;
-            foreach (string candidate in Candidates)
-                if (NativeLibrary.TryLoad(candidate, assembly, path, out nint handle)) return handle;
-            return 0;
-        });
+    static Flac() => CodecLibraries.Register();
 
     [LibraryImport(Library, EntryPoint = "FLAC__stream_encoder_new")]
     internal static partial nint New();
