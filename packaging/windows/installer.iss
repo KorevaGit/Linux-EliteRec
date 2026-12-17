@@ -37,7 +37,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ; Windows 10 1607 и новее — нижняя граница .NET 10.
 MinVersion=10.0.14393
 OutputDir={#OutputDir}
-OutputBaseFilename=EliteRec-{#AppVersion}
+OutputBaseFilename=EliteRec-{#AppVersion}-setup
 SetupIconFile=..\..\src\EliteRec.App\Assets\eliterec.ico
 Compression=lzma2/max
 SolidCompression=yes

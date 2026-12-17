@@ -13,6 +13,22 @@ internal interface ITrayIcon : IDisposable
 }
 
 /// <summary>
+/// Обновления программы. Linux — служба eliterec-updater (обмен через общий каталог, <see cref="EliteRec.Updates.UpdateExchange"/>);
+/// Windows — сама программа (<see cref="WindowsUpdates"/>).
+/// </summary>
+internal interface IUpdates
+{
+    /// <summary>Есть ли канал обновлений (программа поставлена из пакета или установщика с заводской настройкой).</summary>
+    bool IsAvailable { get; }
+    /// <summary>«Проверь канал сейчас». false — проверять нечем.</summary>
+    bool RequestCheck();
+    DateTime StatusWrittenAt();
+    string? ReadStatus();
+    /// <summary>«Не обновлять во время записи»: отметки «пишу» и «ставлю».</summary>
+    EliteRec.Updates.UpdateCoordination Coordination { get; }
+}
+
+/// <summary>
 /// Всё, чем рабочий стол и звук Linux отличаются от Windows. Окна, модель и запись в файл — общие;
 /// выбор платформы — один раз при запуске (<see cref="Platform.Current"/>).
 /// </summary>
@@ -35,6 +51,7 @@ internal interface IPlatform
     void OpenFolder(string folder);
     /// <summary>Идёт запись — компьютер не должен уснуть сам. Вызывается с потока интерфейса.</summary>
     void KeepAwake(bool recording);
+    IUpdates Updates { get; }
 }
 
 internal static class Platform

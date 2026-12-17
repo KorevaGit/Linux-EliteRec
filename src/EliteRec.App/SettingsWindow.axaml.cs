@@ -38,15 +38,15 @@ public partial class SettingsWindow : Window
     {
         if (!Model.CanCheckUpdates) return;
         Model.BeginUpdateCheck();
-        if (!UpdateExchange.RequestCheck()) { Model.FinishUpdateCheck(Text.Get("UpdateUnavailable")); return; }
+        if (!Platform.Current.Updates.RequestCheck()) { Model.FinishUpdateCheck(Text.Get("UpdateUnavailable")); return; }
         DateTime started = DateTime.UtcNow;
         var deadline = started.AddMinutes(5);
         while (DateTime.UtcNow < deadline)
         {
             await Task.Delay(TimeSpan.FromSeconds(2));
             // Запас 2 с: ответ мог быть записан за мгновение до нажатия — это не ответ на нас.
-            if (UpdateExchange.StatusWrittenAt() < started - TimeSpan.FromSeconds(2)) continue;
-            Model.FinishUpdateCheck(UpdateExchange.ReadStatus() ?? Text.Get("UpdateNoAnswer"));
+            if (Platform.Current.Updates.StatusWrittenAt() < started - TimeSpan.FromSeconds(2)) continue;
+            Model.FinishUpdateCheck(Platform.Current.Updates.ReadStatus() ?? Text.Get("UpdateNoAnswer"));
             return;
         }
         Model.FinishUpdateCheck(Text.Get("UpdateNoAnswer"));

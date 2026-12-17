@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Сборка установщика EliteRec для Windows: artifacts\windows\EliteRec-<версия>.exe.
+    Сборка установщика EliteRec для Windows: artifacts\windows\EliteRec-<версия>-setup.exe.
 
 .DESCRIPTION
     Самодостаточная публикация win-x64 (на машинах менеджеров .NET не стоит), проверка кодеков
@@ -12,7 +12,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+$')][string] $Version,
-    [string] $Output
+    [string] $Output,
+    # Заводская настройка канала обновлений (адрес, пара, открытый ключ линии); без неё обновления выключены.
+    [string] $Provisioning
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -35,6 +37,7 @@ Move-Item (Join-Path $publish 'EliteRec.App.exe') (Join-Path $publish 'EliteRec.
 foreach ($codec in 'libmp3lame.dll', 'libFLAC.dll', 'libopus.dll') {
     if (-not (Test-Path (Join-Path $publish $codec))) { throw "В публикации нет $codec." }
 }
+if ($Provisioning) { Copy-Item $Provisioning (Join-Path $publish 'provisioning.json') }
 Copy-Item (Join-Path $root 'packaging\windows\codecs\COPYING.*'), (Join-Path $root 'packaging\windows\codecs\LICENSE.*') $publish
 
 # Кодеки проверяются на том, что уедет к менеджеру, а не на каталоге сборки.
@@ -43,5 +46,5 @@ if ($check.ExitCode -ne 0) { throw "Кодеки в публикации не р
 
 & $iscc /Qp "/DAppVersion=$Version" "/DPublishDir=$publish" "/DOutputDir=$Output" (Join-Path $PSScriptRoot 'installer.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Установщик не собран.' }
-$installer = Join-Path $Output "EliteRec-$Version.exe"
+$installer = Join-Path $Output "EliteRec-$Version-setup.exe"
 "{0}  {1:N1} МБ  sha256 {2}" -f $installer, ((Get-Item $installer).Length / 1MB), (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()

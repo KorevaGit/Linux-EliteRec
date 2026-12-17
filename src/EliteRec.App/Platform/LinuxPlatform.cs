@@ -34,6 +34,17 @@ internal sealed class LinuxPlatform : IPlatform
     public void OpenFolder(string folder) =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open", [folder]) { UseShellExecute = false })?.Dispose();
 
+    public IUpdates Updates { get; } = new LinuxUpdates();
+
+    private sealed class LinuxUpdates : IUpdates
+    {
+        public bool IsAvailable => EliteRec.Updates.UpdateExchange.IsAvailable;
+        public bool RequestCheck() => EliteRec.Updates.UpdateExchange.RequestCheck();
+        public DateTime StatusWrittenAt() => EliteRec.Updates.UpdateExchange.StatusWrittenAt();
+        public string? ReadStatus() => EliteRec.Updates.UpdateExchange.ReadStatus();
+        public EliteRec.Updates.UpdateCoordination Coordination { get; } = new();
+    }
+
     // На Linux сон по простою программа не запрещала и не запрещает.
     public void KeepAwake(bool recording) { }
 

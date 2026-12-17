@@ -49,6 +49,22 @@ public class UpdateTests
     }
 
     [Fact]
+    public void WindowsLineAcceptsOnlyItsInstaller()
+    {
+        var (key, publicKey) = Pair();
+        var channel = new Uri("https://update.elitesip.vip:8081/" + ReleaseChannel.WindowsManifestKey);
+        Assert.True(ReleaseManifest.Verified(Envelope(key, Manifest(url: "https://update.elitesip.vip:8081/releases/eliterec/windows/EliteRec-0.1.1-setup.exe")), publicKey)
+            .IsServedFrom(channel));
+        // .deb Linux-линии, установщик EliteMic, Linux-манифест с установщиком Windows — не наш выпуск.
+        foreach (string url in new[] { "https://update.elitesip.vip:8081/releases/eliterec/linux/EliteRec-0.1.1.deb",
+                     "https://update.elitesip.vip:8081/releases/elitemic/windows/EliteMic-0.1.1-setup.exe",
+                     "https://update.elitesip.vip:8081/releases/eliterec/windows/EliteRec-0.1.2-setup.exe" })
+            Assert.False(ReleaseManifest.Verified(Envelope(key, Manifest(url: url)), publicKey).IsServedFrom(channel));
+        Assert.False(ReleaseManifest.Verified(Envelope(key, Manifest(url: "https://update.elitesip.vip:8081/releases/eliterec/windows/EliteRec-0.1.1-setup.exe")), publicKey)
+            .IsServedFrom(Channel));
+    }
+
+    [Fact]
     public void ForgedOrForeignManifestIsRejected()
     {
         var (key, publicKey) = Pair();

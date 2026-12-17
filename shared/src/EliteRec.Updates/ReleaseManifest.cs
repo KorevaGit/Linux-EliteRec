@@ -52,7 +52,8 @@ public sealed record ReleaseManifest
     /// </summary>
     public bool IsServedFrom(Uri manifestAddress) =>
         Uri.Compare(Url, manifestAddress, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0
-        && Url.AbsolutePath == "/" + ReleaseChannel.PackageKey(Version);
+        && Url.AbsolutePath == "/" + (manifestAddress.AbsolutePath == "/" + ReleaseChannel.WindowsManifestKey
+            ? ReleaseChannel.WindowsPackageKey(Version) : ReleaseChannel.PackageKey(Version));
 
     internal static byte[] Open(byte[] data, string publicKeyBase64)
     {
@@ -99,4 +100,8 @@ public static class ReleaseChannel
     public const string ManifestKey = "releases/eliterec/linux/current.json";
     public static string PackageKey(Version version) => $"releases/eliterec/linux/{PackageName(version)}";
     public static string PackageName(Version version) => $"EliteRec-{version.ToString(3)}.deb";
+    // Windows — своя линия: свой каталог и свой ключ подписи, установщик Inno Setup.
+    public const string WindowsManifestKey = "releases/eliterec/windows/current.json";
+    public static string WindowsPackageKey(Version version) => $"releases/eliterec/windows/{WindowsPackageName(version)}";
+    public static string WindowsPackageName(Version version) => $"EliteRec-{version.ToString(3)}-setup.exe";
 }

@@ -37,7 +37,7 @@ public partial class MainWindow : Window
     private Tray? _tray;
     private bool _quitting, _toldAboutTray;
     private int _blink;
-    private readonly EliteRec.Updates.UpdateCoordination _updates = new();
+    private readonly EliteRec.Updates.UpdateCoordination _updates = Platform.Current.Updates.Coordination;
     private PosixSignalRegistration[] _terminate = [];
     private readonly System.Diagnostics.Stopwatch _started = System.Diagnostics.Stopwatch.StartNew();
 
@@ -177,8 +177,8 @@ public partial class MainWindow : Window
     private async Task CheckUpdatesOnStartAsync()
     {
         await Task.Delay(TimeSpan.FromMinutes(1));
-        if (_closing || !UpdateExchange.IsAvailable) return;
-        UpdateExchange.RequestCheck();
+        if (_closing || !Platform.Current.Updates.IsAvailable) return;
+        Platform.Current.Updates.RequestCheck();
     }
 
     // Трей — только если панель его покажет (как в EliteSIP): иначе спрятанное окно не вернуть.

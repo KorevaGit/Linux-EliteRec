@@ -27,6 +27,9 @@ internal sealed class WindowsPlatform : IPlatform
 
     public IAudioDeviceCatalog Catalog { get; } = new WasapiDeviceCatalog();
 
+    private WindowsUpdates? _updates;
+    public IUpdates Updates => _updates ??= new WindowsUpdates(Path.Combine(DataDirectory, "updates"));
+
     public IAsyncDisposable WatchDevices(Action<AudioDeviceSnapshot, IReadOnlyList<AudioDeviceChange>> onChange, Action<Exception> onError) =>
         new WasapiDeviceWatch(onChange, onError);
 

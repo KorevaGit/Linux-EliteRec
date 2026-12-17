@@ -35,7 +35,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
         _testAvailable = testAvailable;
         _folder = folder; DefaultFolder = defaultFolder;
         _microphoneVolume = Volume(microphoneVolume); _systemVolume = Volume(systemVolume);
-        _updateStatus = UpdateExchange.ReadStatus() ?? Text.Get("UpdateNoStatus");
+        _updateStatus = Platform.Current.Updates.ReadStatus() ?? Text.Get("UpdateNoStatus");
     }
 
     public const double MinVolume = .25, MaxVolume = 2;
@@ -122,7 +122,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
 
     // Обновления: канал проверяет обновляльщик (root), приложение просит и показывает ответ.
     public bool IsCheckingUpdates => _checkingUpdates;
-    public bool CanCheckUpdates => IsIdle && !_checkingUpdates && UpdateExchange.IsAvailable;
+    public bool CanCheckUpdates => IsIdle && !_checkingUpdates && Platform.Current.Updates.IsAvailable;
 
     /// <summary>Версия приложения — рядом с «Проверить обновления».</summary>
     public string AppVersion
