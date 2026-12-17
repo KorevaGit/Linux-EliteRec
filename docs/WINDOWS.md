@@ -84,6 +84,11 @@ SYSTEM `EliteRec\Update` (`EliteRec.exe --system-update`, при старте Wi
 Ключи — `%APPDATA%\EliteRec-release\windows` (копия в `E:\projects\Keys\EliteRec-windows-release`), доступ к
 каналу — `%APPDATA%\EliteSIP-release\publish.local.json`.
 
+Сайт: тот же скрипт собирает публичный установщик без `provisioning.json` (`EliteRec-X.Y.Z-public-setup.exe`,
+отпечаток и размер — `public_sha256`/`public_size` в подписанном манифесте) и кладёт его на канал. Сервер сайта
+забирает его сам (`sync-programs.py` проекта EliteSIP-Site, таймер `elitesip-programs`) и раздаёт на
+https://elitesip.vip/programs.html. Публичная копия сама не обновляется: пары канала в ней нет.
+
 ## Проверено (17 декабря 2026, Windows 10 22H2, встроенный звук High Definition Audio)
 
 - `dotnet test EliteRec.Windows.slnx`: 91 тест (ядро, кодеки MP3/FLAC/Opus/WAV, восстановление, окна).
