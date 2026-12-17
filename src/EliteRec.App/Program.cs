@@ -21,6 +21,7 @@ internal static class Program
         }
         if (args.Contains("--watch-devices", StringComparer.Ordinal)) return WatchDevices();
         if (args.Contains("--check-codecs", StringComparer.Ordinal)) return CheckCodecs();
+        if (OperatingSystem.IsWindows() && args.Contains("--system-update", StringComparer.Ordinal)) return WindowsUpdates.RunSystemTick();
         if (OperatingSystem.IsWindows() && args.Contains("--quit", StringComparer.Ordinal)) { WindowsPlatform.RequestQuit(); return 0; }
         // Автозапуск при входе в систему (пакет: /etc/xdg/autostart): сразу в трей, без окна.
         StartInTray = args.Contains("--tray", StringComparer.Ordinal);

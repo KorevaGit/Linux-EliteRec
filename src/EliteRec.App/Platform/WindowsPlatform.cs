@@ -28,7 +28,7 @@ internal sealed class WindowsPlatform : IPlatform
     public IAudioDeviceCatalog Catalog { get; } = new WasapiDeviceCatalog();
 
     private WindowsUpdates? _updates;
-    public IUpdates Updates => _updates ??= new WindowsUpdates(Path.Combine(DataDirectory, "updates"));
+    public IUpdates Updates => _updates ??= WindowsUpdates.ForThisInstall(Path.Combine(DataDirectory, "updates"));
 
     public IAsyncDisposable WatchDevices(Action<AudioDeviceSnapshot, IReadOnlyList<AudioDeviceChange>> onChange, Action<Exception> onError) =>
         new WasapiDeviceWatch(onChange, onError);
@@ -69,7 +69,8 @@ internal sealed class WindowsPlatform : IPlatform
         }
     }
 
-    private const string QuitEvent = @"Local\EliteRec.Quit";
+    internal const string QuitEventName = "EliteRec.Quit";
+    private const string QuitEvent = @"Local\" + QuitEventName;
 
     /// <summary>
     /// «EliteRec.exe --quit»: просит запущенный экземпляр выйти, как «Выход» в меню значка, — идущая запись

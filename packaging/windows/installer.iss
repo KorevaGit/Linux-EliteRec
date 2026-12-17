@@ -2,8 +2,9 @@
 ; тот передаёт версию и каталог публикации; руками ISCC не запускают.
 ;
 ; Ставится в профиль пользователя без прав администратора (менеджер ставит сам, UAC не нужен):
-; программа пишет звук своего сеанса и системных служб не заводит. Администратор может поставить
-; на всех пользователей ключом /ALLUSERS.
+; программа пишет звук своего сеанса и сама себя обновляет. Администратор может поставить на всех
+; пользователей ключом /ALLUSERS (в Program Files): тогда обновляет задача SYSTEM «EliteRec\Update»
+; (EliteRec.exe --system-update), а «EliteRec\Start» поднимает программу в сеансах пользователей.
 
 #define AppName "EliteRec"
 #define AppPublisher "EliteSIP"
@@ -66,6 +67,12 @@ Type: files; Name: "{app}\*.runtimeconfig.json"
 Type: files; Name: "{app}\createdump.exe"
 Type: files; Name: "{app}\*.pdb"
 
+[Dirs]
+; Установка на всех: общий каталог отметок «пишу»/«ставлю» и статуса — пользователи в него пишут;
+; установщики задача SYSTEM держит в installer, куда пользователи не пишут.
+Name: "{commonappdata}\{#AppName}\updates"; Permissions: users-modify; Check: IsAdminInstallMode
+Name: "{commonappdata}\{#AppName}\installer"; Check: IsAdminInstallMode
+
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -80,11 +87,21 @@ Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: s
     ValueData: """{app}\{#AppExe}"" --tray"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Запустить {#AppName}"; Flags: nowait postinstall skipifsilent
-; Тихая установка (обновление поверх): программа возвращается в трей сама.
-Filename: "{app}\{#AppExe}"; Parameters: "--tray"; Flags: nowait; Check: WizardSilent
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
+    Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$a = New-ScheduledTaskAction -Execute '{app}\{#AppExe}' -Argument '--system-update'; $t = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 4))); $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30); Register-ScheduledTask -Force -TaskPath '\{#AppName}\' -TaskName Update -Action $a -Trigger $t -Settings $s -User 'SYSTEM' -RunLevel Highest | Out-Null; $o = New-Object -ComObject Schedule.Service; $o.Connect(); $o.GetFolder('\{#AppName}').GetTask('Update').SetSecurityDescriptor('D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;FRFX;;;AU)', 0)"""; \
+    Flags: runhidden; StatusMsg: "Задача обновления..."; Check: IsAdminInstallMode
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
+    Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$a = New-ScheduledTaskAction -Execute '{app}\{#AppExe}' -Argument '--tray'; $p = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Limited; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit 0; Register-ScheduledTask -Force -TaskPath '\{#AppName}\' -TaskName Start -Action $a -Principal $p -Settings $s | Out-Null"""; \
+    Flags: runhidden; StatusMsg: "Задача запуска..."; Check: IsAdminInstallMode
+Filename: "{app}\{#AppExe}"; Description: "Запустить {#AppName}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+; Тихая установка (обновление поверх): программа возвращается в трей сама. На всех пользователей установщик
+; запущен от SYSTEM — в сеансы пользователей программу возвращает задача «Start».
+Filename: "{app}\{#AppExe}"; Parameters: "--tray"; Flags: nowait; Check: WizardSilent and not IsAdminInstallMode
+Filename: "{sys}\schtasks.exe"; Parameters: "/Run /TN ""{#AppName}\Start"""; Flags: runhidden; Check: WizardSilent and IsAdminInstallMode
 
 [UninstallRun]
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""{#AppName}\Update"""; Flags: runhidden; RunOnceId: "RemoveUpdateTask"; Check: IsAdminInstallMode
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""{#AppName}\Start"""; Flags: runhidden; RunOnceId: "RemoveStartTask"; Check: IsAdminInstallMode
 ; Сначала просим закрыться (--quit: запись, если идёт, дописывается), через 5 секунд — снимаем.
 Filename: "{app}\{#AppExe}"; Parameters: "--quit"; Flags: runhidden skipifdoesntexist; RunOnceId: "AskAppToClose"
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -Command ""Start-Sleep -Seconds 5"""; \

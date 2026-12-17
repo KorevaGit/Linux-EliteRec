@@ -15,12 +15,22 @@ namespace EliteRec.App;
 /// записи → тихий установщик. Установщик закрывает программу диспетчером перезапуска и поднимает её в трее.
 /// Проверка — через минуту после запуска, раз в 4 часа и по кнопке в настройках.
 /// </summary>
+/// <remarks>
+/// Установка на всех пользователей (/ALLUSERS, Program Files) пользователю не по правам: там такт делает задача
+/// SYSTEM «EliteRec\Update» (<c>EliteRec.exe --system-update</c>, при старте Windows и раз в 4 часа), программа
+/// только просит её проверить сейчас. Отметки «пишу»/«ставлю» и статус — в общем %ProgramData%\EliteRec\updates,
+/// установщик — в %ProgramData%\EliteRec\installer, куда пользователи не пишут. После установки программа
+/// поднимается в сеансах пользователей задачей «EliteRec\Start».
+/// </remarks>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsUpdates : IUpdates
 {
     private const long MaxManifest = 64 * 1024, MaxPackage = 1L << 30;
     private static readonly TimeSpan Period = TimeSpan.FromHours(4), RecordingRetry = TimeSpan.FromMinutes(10);
-    private readonly string _directory, _statusPath;
+    internal enum Mode { User, Machine, System }
+    private const string UpdateTask = @"EliteRec\Update";
+    private readonly Mode _mode;
+    private readonly string _directory, _installers, _statusPath;
     private readonly Provisioning? _provisioning;
     private readonly SemaphoreSlim _running = new(1, 1);
     private Timer? _timer;
@@ -28,22 +38,45 @@ internal sealed class WindowsUpdates : IUpdates
     public UpdateCoordination Coordination { get; }
     public bool IsAvailable => _provisioning is not null;
 
-    internal WindowsUpdates(string directory)
+    /// <summary>Режим по месту установки: из Program Files — на всех пользователей.</summary>
+    internal static WindowsUpdates ForThisInstall(string userDirectory)
     {
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        bool machine = AppContext.BaseDirectory.StartsWith(programFiles + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        return machine ? new WindowsUpdates(Mode.Machine, SharedDirectory, SharedDirectory) : new WindowsUpdates(Mode.User, userDirectory, userDirectory);
+    }
+
+    private static string SharedDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "EliteRec", "updates");
+
+    /// <summary><c>EliteRec.exe --system-update</c>: один такт от SYSTEM для установки на всех пользователей.</summary>
+    internal static int RunSystemTick()
+    {
+        var updates = new WindowsUpdates(Mode.System, SharedDirectory,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "EliteRec", "installer"));
+        if (updates._provisioning is null) { updates.Log("нет provisioning.json — установка собрана без канала обновлений"); return 0; }
+        updates.TickAsync().GetAwaiter().GetResult();
+        return 0;
+    }
+
+    private WindowsUpdates(Mode mode, string directory, string installers)
+    {
+        _mode = mode;
         _directory = directory;
+        _installers = installers;
         _statusPath = Path.Combine(directory, "status");
         string installing = Path.Combine(directory, "installing");
         try
         {
-            Directory.CreateDirectory(directory);
+            if (mode != Mode.Machine) { Directory.CreateDirectory(directory); Directory.CreateDirectory(installers); }
             // Мы запустились — прежняя установка кончилась (это она нас и подняла) или не состоялась.
-            File.Delete(installing);
+            // Отметкой «ставлю» в общем каталоге распоряжается задача SYSTEM.
+            if (mode == Mode.User) File.Delete(installing);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Console.Error.WriteLine("Обновления: " + ex.Message); }
         Coordination = new UpdateCoordination(directory, installing);
         _provisioning = Provisioning.TryRead(Path.Combine(AppContext.BaseDirectory, "provisioning.json"));
         // Первый запуск после установки: статус «ставлю X» сменяется итогом, скачанный установщик больше не нужен.
-        if (ReadStatus() is { } status && status.EndsWith("ставлю " + Installed.ToString(3), StringComparison.Ordinal))
+        if (mode != Mode.System && ReadStatus() is { } status && status.EndsWith("ставлю " + Installed.ToString(3), StringComparison.Ordinal))
         {
             Log("поставлено " + Installed.ToString(3));
             Prune(keep: "");
@@ -62,9 +95,28 @@ internal sealed class WindowsUpdates : IUpdates
     public bool RequestCheck()
     {
         if (_provisioning is null) return false;
+        if (_mode == Mode.Machine) return RunUpdateTask();
         _timer ??= new Timer(_ => _ = TickAsync(), null, Period, Period);
         _ = TickAsync();
         return true;
+    }
+
+    /// <summary>Просит задачу SYSTEM проверить канал сейчас (пользователям её запуск разрешён установщиком).</summary>
+    private static bool RunUpdateTask()
+    {
+        try
+        {
+            using var run = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"))
+            { UseShellExecute = false, CreateNoWindow = true, ArgumentList = { "/Run", "/TN", UpdateTask } });
+            if (run is null) return false;
+            run.WaitForExit(10000);
+            return run.HasExited && run.ExitCode == 0;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Console.Error.WriteLine("Обновления: задача не запустилась — " + ex.Message);
+            return false;
+        }
     }
 
     public DateTime StatusWrittenAt()
@@ -120,36 +172,59 @@ internal sealed class WindowsUpdates : IUpdates
         if (!manifest.IsServedFrom(manifestAddress)) { Log($"установщик {manifest.Url} не в каталоге EliteRec этого канала — отклонён"); return; }
         if (!manifest.IsNewerThan(installed)) { Log($"актуально: {installed.ToString(3)}"); return; }
 
-        string installer = Path.Combine(_directory, ReleaseChannel.WindowsPackageName(manifest.Version));
+        string installer = Path.Combine(_installers, ReleaseChannel.WindowsPackageName(manifest.Version));
         if (!await EnsureInstallerAsync(http, manifest, installer)) return;
 
         // «Ставлю» — до проверки записи; программа ставит «пишу» до проверки установки (UpdateCoordination).
         File.WriteAllText(Coordination.InstallingMarkerPath, manifest.Version.ToString(3));
+        bool handedOff = false;
         try
         {
-            if (Coordination.RecordingProcesses(pid => pid == Environment.ProcessId).Count > 0)
+            if (Coordination.RecordingProcesses(IsEliteRec).Count > 0)
             {
                 Log($"идёт запись — {manifest.Version.ToString(3)} поставится после неё");
-                _ = Task.Delay(RecordingRetry).ContinueWith(_ => TickAsync(), TaskScheduler.Default);
+                // Задача SYSTEM придёт снова по своему расписанию; программа повторяет сама.
+                if (_mode == Mode.User) _ = Task.Delay(RecordingRetry).ContinueWith(_ => TickAsync(), TaskScheduler.Default);
                 return;
             }
             // Отпечаток ещё раз — перед самым запуском: файл лежит в профиле, его могли подменить после скачивания.
             if (!Matches(installer, manifest)) { Log("отпечаток установщика не совпал с манифестом — отклонён"); File.Delete(installer); return; }
             Log($"ставлю {manifest.Version.ToString(3)}");
+            if (_mode == Mode.System)
+            {
+                await CloseRunningAppsAsync();
+                HandOff(installer);
+                handedOff = true;
+                return;
+            }
             using var setup = Process.Start(new ProcessStartInfo(installer)
             {
                 UseShellExecute = false,
-                ArgumentList = { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/LOG=" + Path.Combine(_directory, "setup.log") },
+                ArgumentList = { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/LOG=" + Path.Combine(_installers, "setup.log"), "/CURRENTUSER" },
             }) ?? throw new InvalidOperationException("установщик не запустился");
-            // Удачная установка закрывает эту программу раньше, чем установщик выйдет; дожили до конца — не удалось.
             await setup.WaitForExitAsync();
-            Log($"установка {manifest.Version.ToString(3)} не удалась (код {setup.ExitCode}), журнал: {Path.Combine(_directory, "setup.log")}");
+            // Удачная установка закрывает программу пользователя раньше, чем установщик выйдет; дожили — не удалось.
+            Log($"установка {manifest.Version.ToString(3)} не удалась (код {setup.ExitCode}), журнал: {Path.Combine(_installers, "setup.log")}");
         }
         finally
         {
-            TryDelete(Coordination.InstallingMarkerPath);
+            if (!handedOff) TryDelete(Coordination.InstallingMarkerPath);
             Prune(installer);
         }
+    }
+
+    /// <summary>
+    /// Такт SYSTEM сам запущен из каталога программы, и установщик не может заменить его файлы, пока он жив.
+    /// Поэтому установщик запускается через cmd после паузы, когда такт уже вышел; отметку «ставлю» снимает
+    /// та же строка cmd. Итог («поставлено») пишет первая запущенная новая версия.
+    /// </summary>
+    private void HandOff(string installer)
+    {
+        string log = Path.Combine(_installers, "setup.log");
+        string command = $"ping -n 6 127.0.0.1 >nul & \"{installer}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \"/LOG={log}\" /ALLUSERS"
+            + $" & del /f /q \"{Coordination.InstallingMarkerPath}\"";
+        using var _ = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"/d /s /c \"{command}\"")
+        { UseShellExecute = false, CreateNoWindow = true }) ?? throw new InvalidOperationException("установщик не запустился");
     }
 
     private async Task<bool> EnsureInstallerAsync(HttpClient http, ReleaseManifest manifest, string installer)
@@ -182,6 +257,48 @@ internal sealed class WindowsUpdates : IUpdates
         finally { TryDelete(part); }
     }
 
+    /// <summary>
+    /// От SYSTEM диспетчер перезапуска программы в сеансах пользователей не закрывает («Session Mismatch»), и
+    /// установщик упирается в занятые файлы. Каждую копию просим выйти её же событием «Session\N\EliteRec.Quit»
+    /// (то же, что «Выход» в меню значка), ждём, оставшиеся снимаем. Запись к этому моменту не идёт — проверено выше.
+    /// </summary>
+    private static async Task CloseRunningAppsAsync()
+    {
+        // Сам такт — тоже EliteRec.exe: себя не трогаем.
+        var running = Process.GetProcessesByName("EliteRec").Where(p => p.Id != Environment.ProcessId).ToArray();
+        try
+        {
+            foreach (var app in running)
+            {
+                try
+                {
+                    if (EventWaitHandle.TryOpenExisting($@"Session\{app.SessionId}\{WindowsPlatform.QuitEventName}", out var quit))
+                        using (quit) quit.Set();
+                }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or InvalidOperationException) { }
+            }
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            foreach (var app in running)
+            {
+                try
+                {
+                    var left = deadline - DateTime.UtcNow;
+                    if (!app.WaitForExit(left > TimeSpan.Zero ? left : TimeSpan.Zero)) { app.Kill(); await app.WaitForExitAsync(); }
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            }
+        }
+        finally { foreach (var app in running) app.Dispose(); }
+    }
+
+    /// <summary>Живой EliteRec: у установки в профиль — только мы; от SYSTEM — процесс EliteRec любого пользователя.</summary>
+    private bool IsEliteRec(int pid)
+    {
+        if (_mode == Mode.User) return pid == Environment.ProcessId;
+        try { using var process = Process.GetProcessById(pid); return process.ProcessName.Equals("EliteRec", StringComparison.OrdinalIgnoreCase); }
+        catch (ArgumentException) { return false; }
+    }
+
     private static bool Matches(string path, ReleaseManifest manifest)
     {
         using var file = File.OpenRead(path);
@@ -193,7 +310,7 @@ internal sealed class WindowsUpdates : IUpdates
     {
         try
         {
-            foreach (string old in Directory.EnumerateFiles(_directory, "EliteRec-*-setup.exe"))
+            foreach (string old in Directory.EnumerateFiles(_installers, "EliteRec-*-setup.exe"))
                 if (!string.Equals(old, keep, StringComparison.OrdinalIgnoreCase)) TryDelete(old);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
