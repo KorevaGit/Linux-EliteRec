@@ -52,6 +52,8 @@ internal interface IPlatform
     /// <summary>Идёт запись — компьютер не должен уснуть сам. Вызывается с потока интерфейса.</summary>
     void KeepAwake(bool recording);
     IUpdates Updates { get; }
+    /// <summary>Проигрывает WAV пробы (кнопка «Прослушать»). Dispose — остановить. Не вышло — InvalidOperationException.</summary>
+    IDisposable Play(string file);
 }
 
 internal static class Platform

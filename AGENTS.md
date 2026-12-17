@@ -10,4 +10,4 @@
   журнал ошибок — `%LOCALAPPDATA%\EliteRec\eliterec.log`.
 - `PulseRecordingSession` и `WasapiRecordingSession` — парные классы с одинаковой логикой таймлайна: правку в одном переносить в другой.
 - Выпуск Windows на прод: `packaging\windows\release.ps1 -Version X.Y.Z -Notes "..."` (ключи `%APPDATA%\EliteRec-release\windows`,
-  доступ `%APPDATA%\EliteSIP-release\publish.local.json`). Последний выпуск Windows — 0.1.11. Серверные правки — `elitesip_update`, ветка `dev`.
+  доступ `%APPDATA%\EliteSIP-release\publish.local.json`). Последний выпуск Windows — 0.1.12. Серверные правки — `elitesip_update`, ветка `dev`.

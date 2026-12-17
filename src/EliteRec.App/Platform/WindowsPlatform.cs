@@ -84,6 +84,27 @@ internal sealed class WindowsPlatform : IPlatform
 
     public Task<bool> TrayAvailableAsync() => Task.FromResult(true);
 
+    /// <summary>
+    /// Проба — WAV PCM 48 кГц; его играет сама Windows (PlaySound) на устройство вывода по умолчанию — внешние
+    /// проигрыватели Linux (pw-play, paplay) здесь не нужны.
+    /// </summary>
+    public IDisposable Play(string file)
+    {
+        if (!PlaySoundW(file, 0, SndAsync | SndFilename | SndNoDefault))
+            throw new InvalidOperationException("Windows не проиграла файл пробы.");
+        return new Stopper();
+    }
+
+    private const uint SndAsync = 0x0001, SndNoDefault = 0x0002, SndFilename = 0x00020000;
+
+    private sealed class Stopper : IDisposable
+    {
+        public void Dispose() => PlaySoundW(null, 0, 0);
+    }
+
+    [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+    private static extern bool PlaySoundW(string? sound, nint module, uint flags);
+
     public ITrayIcon CreateTrayIcon(Action activate, Action<int, int> menu, Action<string> log) => new WindowsTrayIcon(activate, menu, log);
 
     public Task<bool> NotifyAsync(string summary, string body) => Task.FromResult(WindowsTrayIcon.Current?.Notify(summary, body) ?? false);

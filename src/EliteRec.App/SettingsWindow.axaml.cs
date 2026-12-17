@@ -10,7 +10,7 @@ namespace EliteRec.App;
 public partial class SettingsWindow : Window
 {
     private readonly Func<SettingsModel, Task>? _runTest;
-    private Process? _player;
+    private IDisposable? _player;
     private SettingsModel Model => (SettingsModel)DataContext!;
 
     public SettingsWindow() : this(new SettingsModel(default, false), null) { }
@@ -56,20 +56,12 @@ public partial class SettingsWindow : Window
     {
         if (Model.TestFile is not { } file) return;
         StopPlayer();
-        // В EliteLinux (PipeWire) есть pw-play, а paplay — только если стоит pulseaudio-utils.
-        foreach (string player in new[] { "pw-play", "paplay" })
-        {
-            try { _player = Process.Start(new ProcessStartInfo(player, [file]) { UseShellExecute = false }); return; }
-            catch (System.ComponentModel.Win32Exception) { }
-            catch (InvalidOperationException ex) { Model.Fail(ex.Message); return; }
-        }
-        Model.Fail("нет pw-play и paplay");
+        try { _player = Platform.Current.Play(file); }
+        catch (InvalidOperationException ex) { Model.Fail(ex.Message); }
     }
 
     private void StopPlayer()
     {
-        try { if (_player is { HasExited: false }) _player.Kill(); }
-        catch (InvalidOperationException) { }
         _player?.Dispose(); _player = null;
     }
 

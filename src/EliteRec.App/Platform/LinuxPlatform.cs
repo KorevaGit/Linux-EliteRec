@@ -36,6 +36,32 @@ internal sealed class LinuxPlatform : IPlatform
 
     public IUpdates Updates { get; } = new LinuxUpdates();
 
+    public IDisposable Play(string file)
+    {
+        // В EliteLinux (PipeWire) есть pw-play, а paplay — только если стоит pulseaudio-utils.
+        foreach (string player in new[] { "pw-play", "paplay" })
+        {
+            try
+            {
+                var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(player, [file]) { UseShellExecute = false })
+                    ?? throw new InvalidOperationException(player + " не запустился");
+                return new Player(process);
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+        }
+        throw new InvalidOperationException("нет pw-play и paplay");
+    }
+
+    private sealed class Player(System.Diagnostics.Process process) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { if (!process.HasExited) process.Kill(); }
+            catch (InvalidOperationException) { }
+            process.Dispose();
+        }
+    }
+
     private sealed class LinuxUpdates : IUpdates
     {
         public bool IsAvailable => EliteRec.Updates.UpdateExchange.IsAvailable;
