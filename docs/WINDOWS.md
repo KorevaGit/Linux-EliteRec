@@ -71,7 +71,7 @@ eliterec-updater: подписанный манифест → установщи
 записи не ставит, повтор через 10 минут) → `setup.exe /VERYSILENT`; установщик закрывает программу и поднимает
 её в трее. Канал и ключ — `provisioning.json` рядом с exe, его кладёт установщик выпуска.
 
-Выпуск: `packaging\windowselease.ps1 -Version X.Y.Z -Notes "..."` (`-DryRun`, `-VerifyOnly`): сборка с
+Выпуск: `packaging\windows\release.ps1 -Version X.Y.Z -Notes "..."` (`-DryRun`, `-VerifyOnly`): сборка с
 `provisioning.json`, подпись манифеста, выкладка установщика и манифеста, проверка того, что отдаёт канал.
 Ключи — `%APPDATA%\EliteRec-release\windows` (копия в `E:\projects\Keys\EliteRec-windows-release`), доступ к
 каналу — `%APPDATA%\EliteSIP-release\publish.local.json`.
